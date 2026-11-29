@@ -230,8 +230,14 @@
       averageCups: water.length ? water.reduce((sum, record) => sum + record.value, 0) / water.length : null } };
   }
 
+  function dailyHistoryDays(records, expanded = false) {
+    const all = [...new Set(records.filter(record => DAILY_METRICS.includes(record.metric))
+      .map(record => record.day))].sort().reverse();
+    return { days: expanded ? all : all.slice(0, 7), canExpand: all.length > 7 };
+  }
+
   const api = { KEY, LEGACY_KEY, APP_ID, SCHEMA_VERSION, open, validateDataset, validateExport,
-    migrateSchema, changeOverDays, weightRange, dailySummary };
+    migrateSchema, changeOverDays, weightRange, dailySummary, dailyHistoryDays };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.TrackingModel = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

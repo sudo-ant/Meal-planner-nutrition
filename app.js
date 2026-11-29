@@ -43,6 +43,7 @@ let editingTrackingId = null;
 let trackingRangeDays = null;
 let trackingMessageTimer = null;
 let dailyMessageTimer = null;
+let dailyHistoryExpanded = false;
 const storageRecords = new Map();
 const pendingStorageWrites = new Map();
 let weekSaveDependsOnAtHome = false;
@@ -1419,6 +1420,17 @@ function dailyMessage(message, tone = "", temporary = false) {
   }, 5000);
 }
 
+function renderDailyHistory(records) {
+  const { days, canExpand } = TrackingModel.dailyHistoryDays(records, dailyHistoryExpanded);
+  const label = (day, metric) => {
+    const value = records.find(record => record.day === day && record.metric === metric)?.value;
+    return value === undefined ? "—" : metric === "water_cups" ? `${value} cups` : value ? "Yes" : "No";
+  };
+  document.getElementById("dailyHistory").innerHTML = days.length
+    ? `<ul id="dailyHistoryList" class="tracking-history">${days.map(day => `<li><span><strong>${day}</strong> · Plan ${label(day, "plan_followed")} · Gym ${label(day, "gym_attendance")} · Water ${label(day, "water_cups")}</span><button class="ghost small" type="button" data-daily-edit="${day}">Edit</button></li>`).join("")}</ul>${canExpand ? `<div class="tracking-actions"><button class="ghost small" type="button" data-daily-toggle aria-controls="dailyHistoryList" aria-expanded="${dailyHistoryExpanded}">${dailyHistoryExpanded ? "Show recent" : "Show all"}</button></div>` : ""}`
+    : "<p class=\"meta\">No daily progress recorded yet.</p>";
+}
+
 function renderDaily() {
   const records = trackingStore?.data.records ?? [];
   const summary = days => {
@@ -1432,14 +1444,7 @@ function renderDaily() {
     return `<div><h3>Last ${days} days</h3><p>Plan: ${plan}</p><p>Gym visits: ${result.gym.attendanceDays}</p><p>Water: ${water}</p></div>`;
   };
   document.getElementById("dailySummary").innerHTML = summary(7) + summary(30);
-  const days = [...new Set(records.filter(record => record.day).map(record => record.day))].sort().reverse();
-  const label = (day, metric) => {
-    const value = records.find(record => record.day === day && record.metric === metric)?.value;
-    return value === undefined ? "—" : metric === "water_cups" ? `${value} cups` : value ? "Yes" : "No";
-  };
-  document.getElementById("dailyHistory").innerHTML = days.length
-    ? `<ul class="tracking-history">${days.map(day => `<li><span><strong>${day}</strong> · Plan ${label(day, "plan_followed")} · Gym ${label(day, "gym_attendance")} · Water ${label(day, "water_cups")}</span><button class="ghost small" type="button" data-daily-edit="${day}">Edit</button></li>`).join("")}</ul>`
-    : "<p class=\"meta\">No daily progress recorded yet.</p>";
+  renderDailyHistory(records);
   loadDailyDate();
 }
 
@@ -1507,6 +1512,13 @@ function setupTracking() {
     } catch (error) { dailyMessage(error.message, "error"); }
   });
   document.getElementById("dailyHistory").addEventListener("click", event => {
+    const toggle = event.target.closest("[data-daily-toggle]");
+    if (toggle) {
+      dailyHistoryExpanded = !dailyHistoryExpanded;
+      renderDailyHistory(trackingStore.data.records);
+      document.querySelector("[data-daily-toggle]")?.focus();
+      return;
+    }
     const edit = event.target.closest("[data-daily-edit]");
     if (!edit) return;
     document.getElementById("dailyDate").value = edit.dataset.dailyEdit;

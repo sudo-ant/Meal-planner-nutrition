@@ -168,6 +168,27 @@ test("daily summaries exclude unrecorded days and count explicit No and zero", (
   assert.deepEqual(Tracking.dailySummary(store.data.records, 30, "2026-11-29"), seven);
 });
 
+test("Daily history shows seven newest dates until expanded, then collapses", () => {
+  const records = Array.from({ length: 8 }, (_, index) => ({
+    metric: "plan_followed", day: `2026-11-${String(index + 1).padStart(2, "0")}`
+  }));
+  records.push({ metric: "water_cups", day: "2026-11-08" },
+    { metric: "weight", date: d(9) });
+  const six = Tracking.dailyHistoryDays(records.slice(0, 6));
+  assert.equal(six.days.length, 6);
+  assert.equal(six.canExpand, false);
+  const seven = Tracking.dailyHistoryDays(records.slice(0, 7));
+  assert.equal(seven.days.length, 7);
+  assert.equal(seven.canExpand, false);
+  const recent = Tracking.dailyHistoryDays(records);
+  assert.equal(recent.canExpand, true);
+  assert.deepEqual(recent.days, records.slice(1, 8).map(record => record.day).reverse());
+  const expanded = Tracking.dailyHistoryDays(records, true);
+  assert.equal(expanded.days.length, 8);
+  assert.equal(expanded.days[0], "2026-11-08");
+  assert.deepEqual(Tracking.dailyHistoryDays(records, false), recent);
+});
+
 test("v2 export imports every metric once and rejects date conflicts atomically", () => {
   const first = Tracking.open(memoryStorage());
   first.add(70, d(1), "weight-1");
