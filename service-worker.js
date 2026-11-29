@@ -1,4 +1,4 @@
-const CACHE_NAME = "maia-nutrition-standalone-v5";
+const CACHE_NAME = "maia-nutrition-standalone-v6";
 // Only retire names this project used in previous service workers.
 const ASSETS = [
   "./",

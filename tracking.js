@@ -5,8 +5,9 @@
   const LEGACY_KEY = "studentFoodPlanner.nutrition.weightEntries";
   const BACKUP_PREFIX = "studentFoodPlanner.nutrition.tracking.backup.v";
   const APP_ID = "maia-nutrition-meal-planner";
-  const SCHEMA_VERSION = 2;
-  const DAILY_METRICS = ["plan_followed", "gym_attendance", "water_cups"];
+  const SCHEMA_VERSION = 3;
+  const DAILY_METRICS = ["plan_followed", "gym_attendance", "water_litres"];
+  const V2_DAILY_METRICS = ["plan_followed", "gym_attendance", "water_cups"];
 
   const isObject = value => value !== null && typeof value === "object" && !Array.isArray(value);
   const validDate = value => typeof value === "string" && !Number.isNaN(Date.parse(value)) &&
@@ -19,11 +20,13 @@
     typeof record.source === "string" && /^[A-Za-z0-9_-]{1,40}$/.test(record.source);
   const validWeight = record => validBase(record) && record.metric === "weight" &&
     Number.isFinite(record.value) && record.value > 0 && record.unit === "kg";
-  const validDaily = record => validBase(record) && validDay(record.day) &&
-    DAILY_METRICS.includes(record.metric) &&
-    (record.metric === "water_cups"
-      ? Number.isFinite(record.value) && record.value >= 0 && record.unit === "cups"
+  const validDailyFor = (record, metrics, waterMetric, waterUnit) => validBase(record) && validDay(record.day) &&
+    metrics.includes(record.metric) &&
+    (record.metric === waterMetric
+      ? Number.isFinite(record.value) && record.value >= 0 && record.unit === waterUnit
       : typeof record.value === "boolean" && record.unit === "yes_no");
+  const validDaily = record => validDailyFor(record, DAILY_METRICS, "water_litres", "litres");
+  const validV2Daily = record => validDailyFor(record, V2_DAILY_METRICS, "water_cups", "cups");
   const validRecord = record => validWeight(record) || validDaily(record);
 
   function validateV1Dataset(value) {
@@ -34,16 +37,20 @@
     return value;
   }
 
-  function validateDataset(value) {
-    if (!isObject(value) || value.schemaVersion !== SCHEMA_VERSION || !Array.isArray(value.records) ||
-        !value.records.every(validRecord) || new Set(value.records.map(record => record.id)).size !== value.records.length ||
-        new Set(value.records.filter(record => DAILY_METRICS.includes(record.metric))
+  function validateVersion(value, version, recordValid, dailyMetrics) {
+    if (!isObject(value) || value.schemaVersion !== version || !Array.isArray(value.records) ||
+        !value.records.every(recordValid) || new Set(value.records.map(record => record.id)).size !== value.records.length ||
+        new Set(value.records.filter(record => dailyMetrics.includes(record.metric))
           .map(record => `${record.metric}:${record.day}`)).size !==
-          value.records.filter(record => DAILY_METRICS.includes(record.metric)).length) {
+          value.records.filter(record => dailyMetrics.includes(record.metric)).length) {
       throw new Error("Tracking data is invalid or uses an unsupported schema version.");
     }
     return value;
   }
+
+  const validateDataset = value => validateVersion(value, SCHEMA_VERSION, validRecord, DAILY_METRICS);
+  const validateV2Dataset = value => validateVersion(value, 2,
+    record => validWeight(record) || validV2Daily(record), V2_DAILY_METRICS);
 
   function validateExport(value) {
     if (!isObject(value) || value.appId !== APP_ID || !validDate(value.exportedAt)) {
@@ -52,6 +59,11 @@
     if (value.schemaVersion === 1) {
       validateV1Dataset(value);
       return { ...value, schemaVersion: SCHEMA_VERSION };
+    }
+    if (value.schemaVersion === 2) {
+      validateV2Dataset(value);
+      return { ...value, schemaVersion: SCHEMA_VERSION,
+        records: value.records.filter(record => record.metric !== "water_cups") };
     }
     return validateDataset(value);
   }
@@ -73,7 +85,10 @@
     const raw = storage.getItem(KEY);
     if (raw !== null) {
       const value = JSON.parse(raw);
-      if (value?.schemaVersion === 1) migrateSchema(storage);
+      if (value?.schemaVersion === 1 || value?.schemaVersion === 2) {
+        migrateSchema(storage);
+        if (value.schemaVersion === 1) migrateSchema(storage);
+      }
       const current = storage.getItem(KEY);
       return new Store(storage, current, validateDataset(JSON.parse(current)));
     }
@@ -127,7 +142,7 @@
     saveDaily(day, values) {
       if (!validDay(day) || !isObject(values) ||
           DAILY_METRICS.some(metric => !Object.hasOwn(values, metric) ||
-            (values[metric] !== null && (metric === "water_cups"
+            (values[metric] !== null && (metric === "water_litres"
               ? !Number.isFinite(values[metric]) || values[metric] < 0
               : typeof values[metric] !== "boolean")))) {
         throw new Error("Enter valid daily progress values and date.");
@@ -140,7 +155,7 @@
         records.push(previous
           ? { ...previous, value: values[metric] }
           : { id: `daily-${metric}-${day}`, metric, day, date: `${day}T12:00:00.000Z`,
-            value: values[metric], unit: metric === "water_cups" ? "cups" : "yes_no", source: "manual" });
+            value: values[metric], unit: metric === "water_litres" ? "litres" : "yes_no", source: "manual" });
       }
       this.commit({ schemaVersion: SCHEMA_VERSION, records });
     }
@@ -174,7 +189,7 @@
     }
   }
 
-  function migrateSchema(storage, transform = old => ({ schemaVersion: SCHEMA_VERSION, records: old.records })) {
+  function migrateSchema(storage, transform) {
     const raw = storage.getItem(KEY);
     if (raw === null) throw new Error("No Tracking data to migrate.");
     const old = JSON.parse(raw);
@@ -182,12 +197,16 @@
       throw new Error("Unknown Tracking schema.");
     }
     if (old.schemaVersion === SCHEMA_VERSION) return validateDataset(old);
-    validateV1Dataset(old);
+    if (old.schemaVersion === 1) validateV1Dataset(old);
+    else validateV2Dataset(old);
     const backupKey = `${BACKUP_PREFIX}${old.schemaVersion}`;
     const backup = storage.getItem(backupKey);
     if (backup !== null && backup !== raw) throw new Error("A different migration backup already exists.");
     if (backup === null) storage.setItem(backupKey, raw);
-    const upgraded = validateDataset(transform(old));
+    const next = transform ? transform(old) : old.schemaVersion === 1
+      ? { schemaVersion: 2, records: old.records }
+      : { schemaVersion: SCHEMA_VERSION, records: old.records.filter(record => record.metric !== "water_cups") };
+    const upgraded = old.schemaVersion === 1 ? validateV2Dataset(next) : validateDataset(next);
     if (storage.getItem(KEY) !== raw) throw new Error("Tracking changed during migration.");
     storage.setItem(KEY, JSON.stringify(upgraded));
     return upgraded;
@@ -221,13 +240,13 @@
       record.day >= firstDay && record.day <= today);
     const plan = selected.filter(record => record.metric === "plan_followed");
     const gym = selected.filter(record => record.metric === "gym_attendance");
-    const water = selected.filter(record => record.metric === "water_cups");
+    const water = selected.filter(record => record.metric === "water_litres");
     const yesDays = plan.filter(record => record.value === true).length;
     return { plan: { yesDays, recordedDays: plan.length,
       percentage: plan.length ? Math.round(yesDays / plan.length * 100) : null },
     gym: { attendanceDays: gym.filter(record => record.value === true).length },
     water: { recordedDays: water.length,
-      averageCups: water.length ? water.reduce((sum, record) => sum + record.value, 0) / water.length : null } };
+      averageLitres: water.length ? water.reduce((sum, record) => sum + record.value, 0) / water.length : null } };
   }
 
   function dailyHistoryDays(records, expanded = false) {

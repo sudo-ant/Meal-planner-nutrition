@@ -12,19 +12,26 @@ const manifest = readJson("build/Maia_nutrition_build_manifest_2026-11-28.json")
 const byId = new Map(recipes.map(recipe => [recipe.id, recipe]));
 const ingredientIds = new Set(ingredients.map(ingredient => ingredient.id));
 const omitted = new Set(proposal.meta.omitted_recipes);
+const removedBeforeUse = new Set(["bean_veg_one_pot", "sopa_de_lentejas", "lentil_bolognese", "french_style_green_lentil_stew"]);
 const classifications = proposal.meta.carb_classification;
 const carbIds = new Set(["rice", "dry_pasta", "dry_noodles", "rice_noodles", "potatoes", "tortilla_wraps", "rice_paper_wrappers", "risotto_rice"]);
 
-assert.equal(recipes.length, manifest.nutrition_recipe_count);
+assert.equal(recipes.length, 51);
+assert.equal(manifest.nutrition_recipe_count, 55);
 assert.equal(new Set(byId.keys()).size, recipes.length);
-assert.equal(recipes.reduce((count, recipe) => count + recipe.batchOptions.length, 0), manifest.nutrition_batch_count);
+assert.equal(recipes.reduce((count, recipe) => count + recipe.batchOptions.length, 0), 64);
+assert.equal(manifest.nutrition_batch_count, 70);
 assert.equal(omitted.size, manifest.omitted_recipe_count);
 for (const id of omitted) assert.ok(!byId.has(id), `${id}: omitted recipe present`);
+for (const id of removedBeforeUse) assert.ok(!byId.has(id), `${id}: removed recipe present`);
+assert.ok(!recipes.some(recipe => recipe.group === "Vegetarian / Eggs"));
+assert.ok(!readFileSync(resolve(root, "index.html"), "utf8").includes("Vegetarian / Eggs"));
 for (const [arrangement, ids] of [["integrated", classifications.integrated_recipe_ids], ["optional", classifications.optional_recipe_ids]]) {
   assert.equal(ids.length, manifest.carb_classification[arrangement]);
-  assert.deepEqual(new Set(recipes.filter(recipe => recipe.nutrition.carbArrangement === arrangement).map(recipe => recipe.id)), new Set(ids));
+  assert.deepEqual(new Set(recipes.filter(recipe => recipe.nutrition.carbArrangement === arrangement).map(recipe => recipe.id)),
+    new Set(ids.filter(id => !removedBeforeUse.has(id))));
 }
-assert.equal(recipes.filter(recipe => !recipe.nutrition.carbMarker).length, manifest.carb_classification.none_or_minor);
+assert.equal(recipes.filter(recipe => !recipe.nutrition.carbMarker).length, manifest.carb_classification.none_or_minor - 2);
 
 for (const recipe of recipes) {
   assert.equal(recipe.nutrition.carbMarker, ["optional", "integrated"].includes(recipe.nutrition.carbArrangement), recipe.id);
@@ -59,7 +66,7 @@ for (const recipe of recipes) {
   }
 }
 
-for (const row of proposal.batchChanges.filter(row => row["Final yield"] !== "OMIT")) {
+for (const row of proposal.batchChanges.filter(row => row["Final yield"] !== "OMIT" && !removedBeforeUse.has(row["Recipe ID"]))) {
   const batch = byId.get(row["Recipe ID"])?.batchOptions.find(item => item.label === row.Batch);
   assert.ok(batch, `${row["Recipe ID"]}/${row.Batch} missing`);
   const [min, max = min] = row["Final yield"].split("–").map(Number);
@@ -104,4 +111,4 @@ for (const recipe of recipes.filter(item => item.nutrition.carbArrangement === "
 }
 assert.equal(byId.get("chicken_lentil_one_pot").nutrition.carbMarker, false);
 assert.equal(byId.get("chicken_wrap").steps.at(-1).includes("if using one"), true);
-console.log("Nutrition validated: 55 recipes, 70 batches, approved yields and C classes; optional and integrated shopping behaviour passed.");
+console.log("Nutrition validated: 51 recipes, 64 batches, approved remaining yields and C classes; optional and integrated shopping behaviour passed.");

@@ -60,7 +60,7 @@ test("export and import round-trip, repeated import adds no duplicates", () => {
   assert.equal(second.importJson(backup), 0);
   assert.deepEqual(second.data.records, first.data.records);
   assert.equal(JSON.parse(backup).appId, Tracking.APP_ID);
-  assert.equal(JSON.parse(backup).schemaVersion, 2);
+  assert.equal(JSON.parse(backup).schemaVersion, 3);
 });
 
 test("malformed imports and ID conflicts leave current data unchanged", () => {
@@ -69,7 +69,7 @@ test("malformed imports and ID conflicts leave current data unchanged", () => {
   store.add(70, d(1), "one");
   const before = storage.getItem(Tracking.KEY);
   for (const invalid of ["not json", "{}", JSON.stringify({ appId: Tracking.APP_ID,
-    schemaVersion: 2, exportedAt: d(9), records: [{ id: "bad" }] })]) {
+    schemaVersion: 3, exportedAt: d(9), records: [{ id: "bad" }] })]) {
     assert.throws(() => store.importJson(invalid));
     assert.equal(storage.getItem(Tracking.KEY), before);
   }
@@ -108,7 +108,9 @@ test("failed schema migration keeps canonical data and a raw backup", () => {
   const result = Tracking.migrateSchema(storage);
   assert.equal(result.schemaVersion, 2);
   assert.deepEqual(result.records, [record]);
-  assert.equal(Tracking.migrateSchema(storage, () => { throw new Error("must not run"); }).schemaVersion, 2);
+  const final = Tracking.migrateSchema(storage);
+  assert.equal(final.schemaVersion, 3);
+  assert.equal(Tracking.migrateSchema(storage, () => { throw new Error("must not run"); }).schemaVersion, 3);
 });
 
 test("a failed migration backup write leaves canonical data untouched", () => {
@@ -139,32 +141,81 @@ test("opening v1 migrates once, retaining exact weight records and raw backup", 
   const first = Tracking.open(storage);
   assert.deepEqual(first.data.records, [record]);
   assert.equal(storage.getItem("studentFoodPlanner.nutrition.tracking.backup.v1"), raw);
+  assert.equal(JSON.parse(storage.getItem("studentFoodPlanner.nutrition.tracking.backup.v2")).schemaVersion, 2);
   const canonical = storage.getItem(Tracking.KEY);
   assert.deepEqual(Tracking.open(storage).data, first.data);
   assert.equal(storage.getItem(Tracking.KEY), canonical);
 });
 
+function oldV2Records() {
+  return [
+    { id: "weight-1", metric: "weight", date: d(1), value: 70.2, unit: "kg", source: "manual", extra: "keep" },
+    { id: "plan-1", metric: "plan_followed", date: d(2), day: "2026-11-02", value: false, unit: "yes_no", source: "manual" },
+    { id: "gym-1", metric: "gym_attendance", date: d(2), day: "2026-11-02", value: true, unit: "yes_no", source: "manual" },
+    { id: "cups-1", metric: "water_cups", date: d(2), day: "2026-11-02", value: 4, unit: "cups", source: "manual" }
+  ];
+}
+
+test("v2 migration backs up raw data, preserves other records and drops cups once", () => {
+  const records = oldV2Records();
+  const raw = JSON.stringify({ schemaVersion: 2, records });
+  const storage = memoryStorage({ [Tracking.KEY]: raw });
+  const first = Tracking.open(storage);
+  assert.equal(first.data.schemaVersion, 3);
+  assert.deepEqual(first.data.records, records.slice(0, 3));
+  assert.equal(storage.getItem("studentFoodPlanner.nutrition.tracking.backup.v2"), raw);
+  const canonical = storage.getItem(Tracking.KEY);
+  assert.deepEqual(Tracking.open(storage).data, first.data);
+  assert.equal(storage.getItem(Tracking.KEY), canonical);
+});
+
+test("failed v2 migration retains canonical v2 and its raw backup", () => {
+  const raw = JSON.stringify({ schemaVersion: 2, records: oldV2Records() });
+  const storage = memoryStorage({ [Tracking.KEY]: raw });
+  assert.throws(() => Tracking.migrateSchema(storage, () => { throw new Error("failed"); }), /failed/);
+  assert.equal(storage.getItem(Tracking.KEY), raw);
+  assert.equal(storage.getItem("studentFoodPlanner.nutrition.tracking.backup.v2"), raw);
+  const originalSet = storage.setItem;
+  storage.setItem = (key, value) => {
+    if (key === Tracking.KEY) throw new Error("quota");
+    originalSet(key, value);
+  };
+  assert.throws(() => Tracking.open(storage), /quota/);
+  assert.equal(storage.getItem(Tracking.KEY), raw);
+  assert.equal(storage.getItem("studentFoodPlanner.nutrition.tracking.backup.v2"), raw);
+});
+
+test("failed v2 backup write leaves canonical v2 unchanged", () => {
+  const raw = JSON.stringify({ schemaVersion: 2, records: oldV2Records() });
+  const storage = memoryStorage({ [Tracking.KEY]: raw });
+  storage.setItem = () => { throw new Error("quota"); };
+  assert.throws(() => Tracking.open(storage), /quota/);
+  assert.equal(storage.getItem(Tracking.KEY), raw);
+  assert.equal(storage.getItem("studentFoodPlanner.nutrition.tracking.backup.v2"), null);
+});
+
 test("daily values update by date without duplicate records or changed IDs", () => {
   const store = Tracking.open(memoryStorage());
-  store.saveDaily("2026-11-29", { plan_followed: false, gym_attendance: true, water_cups: 0 });
+  store.saveDaily("2026-11-29", { plan_followed: false, gym_attendance: true, water_litres: 0 });
   const original = structuredClone(store.data.records);
-  store.saveDaily("2026-11-29", { plan_followed: true, gym_attendance: false, water_cups: 3 });
+  store.saveDaily("2026-11-29", { plan_followed: true, gym_attendance: false, water_litres: 1.8 });
   assert.equal(store.data.records.length, 3);
   assert.deepEqual(store.data.records.map(record => record.id), original.map(record => record.id));
-  assert.deepEqual(store.data.records.map(record => record.value), [true, false, 3]);
-  store.saveDaily("2026-11-29", { plan_followed: null, gym_attendance: null, water_cups: null });
+  assert.deepEqual(store.data.records.map(record => record.value), [true, false, 1.8]);
+  assert.equal(store.data.records.find(record => record.metric === "water_litres").unit, "litres");
+  store.saveDaily("2026-11-29", { plan_followed: null, gym_attendance: null, water_litres: null });
   assert.equal(store.data.records.length, 0);
 });
 
 test("daily summaries exclude unrecorded days and count explicit No and zero", () => {
   const store = Tracking.open(memoryStorage());
-  store.saveDaily("2026-11-23", { plan_followed: false, gym_attendance: false, water_cups: 0 });
-  store.saveDaily("2026-11-29", { plan_followed: true, gym_attendance: true, water_cups: 4 });
-  store.saveDaily("2026-10-20", { plan_followed: true, gym_attendance: true, water_cups: 99 });
+  store.saveDaily("2026-11-23", { plan_followed: false, gym_attendance: false, water_litres: 0 });
+  store.saveDaily("2026-11-29", { plan_followed: true, gym_attendance: true, water_litres: 1.8 });
+  store.saveDaily("2026-10-20", { plan_followed: true, gym_attendance: true, water_litres: 9 });
   const seven = Tracking.dailySummary(store.data.records, 7, "2026-11-29");
   assert.deepEqual(seven.plan, { yesDays: 1, recordedDays: 2, percentage: 50 });
   assert.deepEqual(seven.gym, { attendanceDays: 1 });
-  assert.deepEqual(seven.water, { recordedDays: 2, averageCups: 2 });
+  assert.deepEqual(seven.water, { recordedDays: 2, averageLitres: 0.9 });
   assert.deepEqual(Tracking.dailySummary(store.data.records, 30, "2026-11-29"), seven);
 });
 
@@ -172,7 +223,7 @@ test("Daily history shows seven newest dates until expanded, then collapses", ()
   const records = Array.from({ length: 8 }, (_, index) => ({
     metric: "plan_followed", day: `2026-11-${String(index + 1).padStart(2, "0")}`
   }));
-  records.push({ metric: "water_cups", day: "2026-11-08" },
+  records.push({ metric: "water_litres", day: "2026-11-08" },
     { metric: "weight", date: d(9) });
   const six = Tracking.dailyHistoryDays(records.slice(0, 6));
   assert.equal(six.days.length, 6);
@@ -189,10 +240,10 @@ test("Daily history shows seven newest dates until expanded, then collapses", ()
   assert.deepEqual(Tracking.dailyHistoryDays(records, false), recent);
 });
 
-test("v2 export imports every metric once and rejects date conflicts atomically", () => {
+test("v3 export imports every metric once and rejects date conflicts atomically", () => {
   const first = Tracking.open(memoryStorage());
   first.add(70, d(1), "weight-1");
-  first.saveDaily("2026-11-29", { plan_followed: false, gym_attendance: true, water_cups: 0 });
+  first.saveDaily("2026-11-29", { plan_followed: false, gym_attendance: true, water_litres: 0 });
   const backup = first.exportJson(new Date(d(29)));
   const storage = memoryStorage();
   const second = Tracking.open(storage);
@@ -206,13 +257,23 @@ test("v2 export imports every metric once and rejects date conflicts atomically"
   assert.equal(storage.getItem(Tracking.KEY), before);
 });
 
+test("v2 exports import weight, plan and gym but never old cup values", () => {
+  const exportV2 = JSON.stringify({ appId: Tracking.APP_ID, schemaVersion: 2,
+    exportedAt: d(9), records: oldV2Records() });
+  const store = Tracking.open(memoryStorage());
+  assert.equal(store.importJson(exportV2), 3);
+  assert.equal(store.importJson(exportV2), 0);
+  assert.deepEqual(store.data.records, oldV2Records().slice(0, 3));
+  assert.equal(store.data.schemaVersion, 3);
+});
+
 test("invalid daily imports and updates leave saved data untouched", () => {
   const storage = memoryStorage();
   const store = Tracking.open(storage);
   const before = storage.getItem(Tracking.KEY);
-  assert.throws(() => store.saveDaily("2026-11-29", { plan_followed: "yes", gym_attendance: null, water_cups: null }));
+  assert.throws(() => store.saveDaily("2026-11-29", { plan_followed: "yes", gym_attendance: null, water_litres: null }));
   const bad = JSON.parse(store.exportJson(new Date(d(29))));
-  bad.records.push({ id: "bad", metric: "water_cups", date: d(29), day: "2026-11-29", value: -1, unit: "cups", source: "manual" });
+  bad.records.push({ id: "bad", metric: "water_litres", date: d(29), day: "2026-11-29", value: -1, unit: "litres", source: "manual" });
   assert.throws(() => store.importJson(JSON.stringify(bad)));
   assert.equal(storage.getItem(Tracking.KEY), before);
 });

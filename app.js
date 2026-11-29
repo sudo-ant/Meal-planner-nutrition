@@ -1405,7 +1405,7 @@ function loadDailyDate() {
   };
   document.getElementById("dailyPlan").value = choice("plan_followed");
   document.getElementById("dailyGym").value = choice("gym_attendance");
-  document.getElementById("dailyWater").value = records.find(record => record.metric === "water_cups")?.value ?? "";
+  document.getElementById("dailyWater").value = records.find(record => record.metric === "water_litres")?.value ?? "";
   document.getElementById("dailySave").textContent = records.length ? "Update day" : "Save day";
 }
 
@@ -1424,10 +1424,10 @@ function renderDailyHistory(records) {
   const { days, canExpand } = TrackingModel.dailyHistoryDays(records, dailyHistoryExpanded);
   const label = (day, metric) => {
     const value = records.find(record => record.day === day && record.metric === metric)?.value;
-    return value === undefined ? "—" : metric === "water_cups" ? `${value} cups` : value ? "Yes" : "No";
+    return value === undefined ? "—" : metric === "water_litres" ? `${value} litres` : value ? "Yes" : "No";
   };
   document.getElementById("dailyHistory").innerHTML = days.length
-    ? `<ul id="dailyHistoryList" class="tracking-history">${days.map(day => `<li><span><strong>${day}</strong> · Plan ${label(day, "plan_followed")} · Gym ${label(day, "gym_attendance")} · Water ${label(day, "water_cups")}</span><button class="ghost small" type="button" data-daily-edit="${day}">Edit</button></li>`).join("")}</ul>${canExpand ? `<div class="tracking-actions"><button class="ghost small" type="button" data-daily-toggle aria-controls="dailyHistoryList" aria-expanded="${dailyHistoryExpanded}">${dailyHistoryExpanded ? "Show recent" : "Show all"}</button></div>` : ""}`
+    ? `<ul id="dailyHistoryList" class="tracking-history">${days.map(day => `<li><span><strong>${day}</strong> · Plan ${label(day, "plan_followed")} · Gym ${label(day, "gym_attendance")} · Water ${label(day, "water_litres")}</span><button class="ghost small" type="button" data-daily-edit="${day}">Edit</button></li>`).join("")}</ul>${canExpand ? `<div class="tracking-actions"><button class="ghost small" type="button" data-daily-toggle aria-controls="dailyHistoryList" aria-expanded="${dailyHistoryExpanded}">${dailyHistoryExpanded ? "Show recent" : "Show all"}</button></div>` : ""}`
     : "<p class=\"meta\">No daily progress recorded yet.</p>";
 }
 
@@ -1439,7 +1439,7 @@ function renderDaily() {
       ? `${result.plan.yesDays} of ${result.plan.recordedDays} recorded days (${result.plan.percentage}%)`
       : "No days recorded";
     const water = result.water.recordedDays
-      ? `${Math.round(result.water.averageCups * 10) / 10} cups/day across ${result.water.recordedDays} recorded days`
+      ? `${Math.round(result.water.averageLitres * 100) / 100} litres/day across ${result.water.recordedDays} recorded days`
       : "No days recorded";
     return `<div><h3>Last ${days} days</h3><p>Plan: ${plan}</p><p>Gym visits: ${result.gym.attendanceDays}</p><p>Water: ${water}</p></div>`;
   };
@@ -1504,7 +1504,7 @@ function setupTracking() {
     const water = waterInput === "" ? null : Number(waterInput);
     try {
       trackingStore.saveDaily(day, { plan_followed: answer("dailyPlan"),
-        gym_attendance: answer("dailyGym"), water_cups: water });
+        gym_attendance: answer("dailyGym"), water_litres: water });
       document.activeElement?.blur();
       renderDaily();
       dailyMessage(`Saved daily progress for ${day}.`, "success", true);
