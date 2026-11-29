@@ -746,16 +746,63 @@ select {
   padding-left: 22px;
 }
 
-.weight-row {
+.tracking-form {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 10px;
-  align-items: center;
-  margin-top: 12px;
+  gap: 8px;
+  max-width: 360px;
 }
 
-.weight-row label {
-  grid-column: 1 / -1;
+.tracking-form label:not(:first-child) {
+  margin-top: 6px;
+}
+
+.tracking-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 10px;
+}
+
+.tracking-import {
+  display: inline-block;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+#trackingImport {
+  max-width: 100%;
+}
+
+.tracking-history {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.tracking-history li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.tracking-chart {
+  display: block;
+  width: 100%;
+  max-height: 240px;
+  margin-top: 12px;
+  color: var(--accent);
+}
+
+#trackingWeek[aria-pressed="true"],
+#trackingMonth[aria-pressed="true"] {
+  background: var(--accent-soft);
 }
 
 .app-footer {

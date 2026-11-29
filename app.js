@@ -6,8 +6,7 @@ const DATA_PATHS = {
 const STORAGE_KEYS = {
   currentWeek: "studentFoodPlanner.nutrition.currentWeek",
   atHome: "studentFoodPlanner.nutrition.atHome",
-  hideBought: "studentFoodPlanner.nutrition.hideBought",
-  weightEntries: "studentFoodPlanner.nutrition.weightEntries"
+  hideBought: "studentFoodPlanner.nutrition.hideBought"
 };
 
 const CARB_INGREDIENT_IDS = new Set([
@@ -39,7 +38,9 @@ let ingredientsById = {};
 let currentWeek = null;
 let atHome = null;
 let hideBought = false;
-let weightEntries = [];
+let trackingStore = null;
+let editingTrackingId = null;
+let trackingPeriodDays = 7;
 const storageRecords = new Map();
 const pendingStorageWrites = new Map();
 let weekSaveDependsOnAtHome = false;
@@ -134,13 +135,13 @@ function removingAtHomeWouldRestoreBought() {
 }
 
 function flushStorageWrites() {
-  const { atHome: atHomeKey, currentWeek: weekKey, hideBought: hideBoughtKey, weightEntries: weightKey } = STORAGE_KEYS;
+  const { atHome: atHomeKey, currentWeek: weekKey, hideBought: hideBoughtKey } = STORAGE_KEYS;
   const homeNeedsWeek = pendingStorageWrites.has(atHomeKey) &&
     !["invalid", "changed"].includes(storageRecords.get(atHomeKey).status) &&
     removingAtHomeWouldRestoreBought();
   // Keep the saved At home marker until the weekly Bought clear can be saved.
   const stockKeys = homeNeedsWeek ? [weekKey, atHomeKey] : [atHomeKey, weekKey];
-  for (const key of [...stockKeys, hideBoughtKey, weightKey]) {
+  for (const key of [...stockKeys, hideBoughtKey]) {
     if (!pendingStorageWrites.has(key)) continue;
     if (key === weekKey && !homeNeedsWeek && weekSaveDependsOnAtHome && pendingStorageWrites.has(atHomeKey)) continue;
     if (key === atHomeKey && homeNeedsWeek && removingAtHomeWouldRestoreBought()) continue;
@@ -1320,50 +1321,157 @@ function renderRecipes() {
   renderRecipeCards("recipeList", filtered, "recipes", "recipeSearch");
 }
 
-function saveWeightEntry() {
-  const input = document.getElementById("weightInput");
-  const message = document.getElementById("weightMessage");
-  const value = Number(input.value);
-
-  if (!value || value < 30 || value > 250) {
-    input.setAttribute("aria-invalid", "true");
-    message.textContent = "Enter a sensible weight in kg.";
-    return;
-  }
-
-  weightEntries.push({ date: new Date().toISOString(), weight: Math.round(value * 10) / 10 });
-  setStoredJson(STORAGE_KEYS.weightEntries, weightEntries);
-  input.value = "";
-  renderWeightCheckIn();
+function localDateInput(date = new Date()) {
+  const pad = number => String(number).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
-function renderWeightCheckIn() {
-  const entries = weightEntries;
-  const last = entries[entries.length - 1];
-  const previous = entries[entries.length - 2];
-  let summary = "No weight recorded yet.";
+function trackingDateFromInput(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) throw new Error("Choose a valid date.");
+  const date = new Date(`${value}T12:00:00`);
+  if (Number.isNaN(date.getTime()) || localDateInput(date) !== value) throw new Error("Choose a valid date.");
+  return date.toISOString();
+}
 
-  if (last && previous) {
-    const change = Math.round((last.weight - previous.weight) * 10) / 10;
-    summary = `Last: ${last.weight} kg · Previous change: ${change > 0 ? "+" : ""}${change} kg`;
-  } else if (last) {
-    summary = `Last: ${last.weight} kg`;
+function trackingMessage(message) {
+  document.getElementById("trackingMessage").textContent = message;
+}
+
+function resetTrackingForm() {
+  editingTrackingId = null;
+  document.getElementById("trackingForm").reset();
+  document.getElementById("trackingDate").value = localDateInput();
+  document.getElementById("trackingSave").textContent = "Add entry";
+  document.getElementById("trackingCancel").hidden = true;
+}
+
+function saveTrackingEntry(event) {
+  event.preventDefault();
+  if (!trackingStore) return;
+  const value = Number(document.getElementById("trackingWeight").value);
+  if (!Number.isFinite(value) || value < 30 || value > 250) {
+    trackingMessage("Enter a sensible weight in kg.");
+    return;
   }
+  try {
+    const chosenDate = document.getElementById("trackingDate").value;
+    const old = trackingStore.data.records.find(record => record.id === editingTrackingId);
+    const date = old && localDateInput(new Date(old.date)) === chosenDate
+      ? old.date : trackingDateFromInput(chosenDate);
+    if (editingTrackingId) trackingStore.edit(editingTrackingId, value, date);
+    else trackingStore.add(value, date);
+    resetTrackingForm();
+    renderTracking();
+    trackingMessage("Entry saved.");
+  } catch (error) {
+    trackingMessage(error.message);
+  }
+}
 
-  document.getElementById("weightCheckIn").innerHTML = `
-    <div class="card weight-card">
-      <h2>Weight check-in</h2>
-      <p class="meta">Optional, private and saved only on this device.</p>
-      <div class="weight-row">
-        <label for="weightInput">Weight (kg)</label>
-        <input id="weightInput" type="number" inputmode="decimal" step="0.1" min="30" max="250" aria-describedby="weightMessage">
-        <button id="saveWeightBtn" class="secondary" type="button">Save</button>
-      </div>
-      <p class="meta">${escapeHtml(summary)}</p>
-      <p id="weightMessage" class="meta" aria-live="polite"></p>
-    </div>
-  `;
-  document.getElementById("saveWeightBtn").addEventListener("click", saveWeightEntry);
+function sortedTrackingRecords() {
+  return [...(trackingStore?.data.records ?? [])].sort((a, b) =>
+    Date.parse(b.date) - Date.parse(a.date) || a.id.localeCompare(b.id));
+}
+
+function renderTracking() {
+  const records = sortedTrackingRecords();
+  const latest = records[0];
+  const changeText = days => {
+    const change = TrackingModel.changeOverDays(records, days);
+    return change === null ? "Not enough history" : `${change > 0 ? "+" : ""}${change} kg`;
+  };
+  document.getElementById("trackingSummary").innerHTML = latest
+    ? `<p><strong>Latest:</strong> ${latest.value} kg · ${escapeHtml(new Date(latest.date).toLocaleDateString())}</p>
+       <p>7-day change: ${escapeHtml(changeText(7))} · 30-day change: ${escapeHtml(changeText(30))}</p>`
+    : "<p class=\"meta\">No weight recorded yet.</p>";
+  document.getElementById("trackingHistory").innerHTML = records.length
+    ? `<ul class="tracking-history">${records.map(record => `<li>
+        <span>${escapeHtml(new Date(record.date).toLocaleDateString())} · <strong>${record.value} kg</strong></span>
+        <span class="tracking-actions"><button class="ghost small" type="button" data-track-edit="${record.id}">Edit</button>
+        <button class="ghost small" type="button" data-track-delete="${record.id}">Delete</button></span>
+      </li>`).join("")}</ul>`
+    : "<p class=\"meta\">No entries yet.</p>";
+  document.getElementById("trackingWeek").setAttribute("aria-pressed", String(trackingPeriodDays === 7));
+  document.getElementById("trackingMonth").setAttribute("aria-pressed", String(trackingPeriodDays === 30));
+  const chart = document.getElementById("trackingChart");
+  const end = latest ? Date.parse(latest.date) : Date.now();
+  const start = end - trackingPeriodDays * 86400000;
+  const points = [...records].reverse().filter(record => Date.parse(record.date) >= start && Date.parse(record.date) <= end);
+  if (!points.length) {
+    chart.innerHTML = "<p class=\"meta\">No entries in this period.</p>";
+    return;
+  }
+  const values = points.map(record => record.value);
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const span = max - min || 1;
+  const positions = points.map(record => ({
+    x: 12 + (Date.parse(record.date) - start) / (end - start) * 296,
+    y: 110 - (record.value - min) / span * 90
+  }));
+  chart.innerHTML = `<svg class="tracking-chart" viewBox="0 0 320 130" role="img"
+      aria-label="Weight over the last ${trackingPeriodDays} days, from ${min} to ${max} kilograms">
+      <line x1="12" y1="110" x2="308" y2="110" stroke="currentColor" opacity=".35"/>
+      <polyline points="${positions.map(point => `${point.x},${point.y}`).join(" ")}" fill="none" stroke="currentColor" stroke-width="2"/>
+      ${positions.map(point => `<circle cx="${point.x}" cy="${point.y}" r="4" fill="currentColor"/>`).join("")}
+    </svg><p class="meta">${points.length} ${points.length === 1 ? "entry" : "entries"} · ${min}–${max} kg</p>`;
+}
+
+function setupTracking() {
+  resetTrackingForm();
+  document.getElementById("trackingForm").addEventListener("submit", saveTrackingEntry);
+  document.getElementById("trackingCancel").addEventListener("click", resetTrackingForm);
+  for (const [id, days] of [["trackingWeek", 7], ["trackingMonth", 30]]) {
+    document.getElementById(id).addEventListener("click", () => { trackingPeriodDays = days; renderTracking(); });
+  }
+  document.getElementById("trackingHistory").addEventListener("click", event => {
+    const edit = event.target.closest("[data-track-edit]");
+    const remove = event.target.closest("[data-track-delete]");
+    if (edit) {
+      const record = trackingStore.data.records.find(item => item.id === edit.dataset.trackEdit);
+      if (!record) return;
+      editingTrackingId = record.id;
+      document.getElementById("trackingWeight").value = record.value;
+      document.getElementById("trackingDate").value = localDateInput(new Date(record.date));
+      document.getElementById("trackingSave").textContent = "Save changes";
+      document.getElementById("trackingCancel").hidden = false;
+      document.getElementById("trackingWeight").focus();
+    } else if (remove && window.confirm("Delete this weight entry?")) {
+      try {
+        trackingStore.remove(remove.dataset.trackDelete);
+        if (editingTrackingId === remove.dataset.trackDelete) resetTrackingForm();
+        renderTracking();
+        trackingMessage("Entry deleted.");
+      } catch (error) { trackingMessage(error.message); }
+    }
+  });
+  document.getElementById("trackingExport").addEventListener("click", () => {
+    if (!trackingStore) return;
+    const url = URL.createObjectURL(new Blob([trackingStore.exportJson()], { type: "application/json" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `maia-nutrition-tracking-${localDateInput()}.json`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+  document.getElementById("trackingImport").addEventListener("change", async event => {
+    const file = event.target.files[0];
+    if (!file || !trackingStore) return;
+    try {
+      const added = trackingStore.importJson(await file.text());
+      renderTracking();
+      trackingMessage(`${added} ${added === 1 ? "entry" : "entries"} imported.`);
+    } catch (error) { trackingMessage(`Import failed: ${error.message}`); }
+    event.target.value = "";
+  });
+  try {
+    trackingStore = TrackingModel.open(localStorage);
+    renderTracking();
+  } catch (error) {
+    trackingMessage(`Tracking could not load: ${error.message} Existing saved data was left untouched.`);
+    document.getElementById("trackingSave").disabled = true;
+    document.getElementById("trackingExport").disabled = true;
+  }
 }
 
 function renderWeek(updatePicker = false) {
@@ -1521,8 +1629,6 @@ async function init() {
   currentWeek = normaliseCurrentWeek(savedWeek);
   atHome = normaliseAtHome(readStoredValue(STORAGE_KEYS.atHome, null, value =>
     isStringList(value?.ingredientIds)));
-  weightEntries = readStoredValue(STORAGE_KEYS.weightEntries, [], value =>
-    Array.isArray(value) && value.every(entry => Number.isFinite(entry?.weight)));
   hideBought = readStoredValue(STORAGE_KEYS.hideBought, false, value =>
     value === true || value === false);
   document.getElementById("hideBoughtToggle").checked = hideBought;
@@ -1537,7 +1643,7 @@ async function init() {
   setupEvents();
   renderWeek(true);
   renderRecipes();
-  renderWeightCheckIn();
+  setupTracking();
   document.querySelector(".app-footer").hidden = false;
 
   if ("serviceWorker" in navigator) {

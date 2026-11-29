@@ -24,7 +24,7 @@
         <button class="tab" type="button" data-tab="shop">Shop</button>
         <button class="tab" type="button" data-tab="cook">Cook</button>
         <button class="tab" type="button" data-tab="recipes">Recipes</button>
-        <button class="tab" type="button" data-tab="weight">Weight</button>
+        <button class="tab" type="button" data-tab="tracking">Tracking</button>
       </nav>
       <div id="storageStatus" role="status"></div>
     </div>
@@ -118,15 +118,52 @@
       <div id="recipeList" class="stack"></div>
     </section>
 
-    <section id="weightPanel" class="panel">
-      <div id="weightCheckIn"></div>
+    <section id="trackingPanel" class="panel">
+      <section class="card">
+        <h2>Weight tracking</h2>
+        <p class="meta">Saved in this browser. Export a backup to keep a separate copy.</p>
+        <form id="trackingForm" class="tracking-form">
+          <label for="trackingWeight">Weight (kg)</label>
+          <input id="trackingWeight" type="number" inputmode="decimal" step="0.1" min="30" max="250" required>
+          <label for="trackingDate">Date</label>
+          <input id="trackingDate" type="date" required>
+          <div class="tracking-actions">
+            <button id="trackingSave" class="secondary" type="submit">Add entry</button>
+            <button id="trackingCancel" class="ghost" type="button" hidden>Cancel edit</button>
+          </div>
+        </form>
+        <p id="trackingMessage" class="meta" role="status"></p>
+      </section>
+      <section class="card" aria-label="Weight summary">
+        <h2>Progress</h2>
+        <div id="trackingSummary"></div>
+        <div class="tracking-actions">
+          <button id="trackingWeek" class="ghost small" type="button" aria-pressed="true">Week</button>
+          <button id="trackingMonth" class="ghost small" type="button" aria-pressed="false">Month</button>
+        </div>
+        <div id="trackingChart"></div>
+      </section>
+      <section class="card">
+        <h2>History</h2>
+        <div id="trackingHistory"></div>
+      </section>
+      <section class="card">
+        <h2>Backup and restore</h2>
+        <p class="meta">Export the full Tracking history. Import merges by record ID and leaves existing records intact.</p>
+        <div class="tracking-actions">
+          <button id="trackingExport" class="secondary" type="button">Export JSON</button>
+          <label class="tracking-import" for="trackingImport">Import JSON</label>
+          <input id="trackingImport" type="file" accept="application/json,.json">
+        </div>
+      </section>
     </section>
   </main>
 
   <footer class="app-footer" hidden>
-    <p>Works offline after first load. Your plan and weight history stay on this device.</p>
+    <p>Works offline after first load. Your plan and Tracking history stay in this browser.</p>
   </footer>
 
+  <script src="tracking.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
