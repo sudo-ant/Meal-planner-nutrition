@@ -117,14 +117,30 @@ test("a failed migration backup write leaves canonical data untouched", () => {
   assert.equal(storage.getItem(Tracking.KEY), old);
 });
 
-test("7-day and 30-day changes use the latest qualifying earlier reading", () => {
+test("30-day and 90-day changes use the latest qualifying earlier reading", () => {
+  const latest = Date.parse("2026-12-01T12:00:00.000Z");
+  const before = days => new Date(latest - days * 86400000).toISOString();
   const records = [
-    { metric: "weight", date: d(1), value: 70 },
-    { metric: "weight", date: d(8), value: 69 },
-    { metric: "weight", date: d(16), value: 68.5 },
-    { metric: "weight", date: "2026-12-01T12:00:00.000Z", value: 68 }
+    { metric: "weight", date: before(120), value: 72 },
+    { metric: "weight", date: before(90), value: 70 },
+    { metric: "weight", date: before(60), value: 69 },
+    { metric: "weight", date: before(30), value: 68 },
+    { metric: "weight", date: before(0), value: 67.5 }
   ];
-  assert.equal(Tracking.changeOverDays(records, 7), -0.5);
-  assert.equal(Tracking.changeOverDays(records, 30), -2);
-  assert.equal(Tracking.changeOverDays(records.slice(0, 1), 7), null);
+  assert.equal(Tracking.changeOverDays(records, 30), -0.5);
+  assert.equal(Tracking.changeOverDays(records, 90), -2.5);
+  assert.equal(Tracking.changeOverDays(records.slice(-1), 30), null);
+  assert.equal(Tracking.changeOverDays(records.slice(-1), 90), null);
+});
+
+test("chart ranges include boundary dates and All includes full history", () => {
+  const latest = Date.parse("2026-12-01T12:00:00.000Z");
+  const before = days => new Date(latest - days * 86400000).toISOString();
+  const records = [181, 180, 91, 90, 31, 30, 0].map(days =>
+    ({ id: String(days), metric: "weight", date: before(days), value: 70 }));
+  assert.deepEqual(Tracking.weightRange(records).points.map(record => record.id), ["30", "0"]);
+  assert.deepEqual(Tracking.weightRange(records, 90).points.map(record => record.id), ["90", "31", "30", "0"]);
+  assert.deepEqual(Tracking.weightRange(records, 180).points.map(record => record.id), ["180", "91", "90", "31", "30", "0"]);
+  assert.deepEqual(Tracking.weightRange(records, null).points.map(record => record.id), ["181", "180", "91", "90", "31", "30", "0"]);
+  assert.deepEqual(Tracking.weightRange([], null).points, []);
 });

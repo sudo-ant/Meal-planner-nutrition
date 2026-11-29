@@ -145,8 +145,18 @@
     return baseline ? Math.round((latest.value - baseline.value) * 10) / 10 : null;
   }
 
+  function weightRange(records, days = 30) {
+    if (days !== null && ![30, 90, 180].includes(days)) throw new Error("Invalid chart range.");
+    const ordered = records.filter(record => record.metric === "weight")
+      .sort((a, b) => Date.parse(a.date) - Date.parse(b.date));
+    if (!ordered.length) return { points: [], start: null, end: null };
+    const end = Date.parse(ordered.at(-1).date);
+    const start = days === null ? Date.parse(ordered[0].date) : end - days * 86400000;
+    return { points: ordered.filter(record => Date.parse(record.date) >= start), start, end };
+  }
+
   const api = { KEY, LEGACY_KEY, APP_ID, SCHEMA_VERSION, open, validateDataset, validateExport,
-    migrateSchema, changeOverDays };
+    migrateSchema, changeOverDays, weightRange };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.TrackingModel = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -132,14 +132,16 @@
             <button id="trackingCancel" class="ghost" type="button" hidden>Cancel edit</button>
           </div>
         </form>
-        <p id="trackingMessage" class="meta" role="status"></p>
+        <p id="trackingMessage" class="tracking-message" role="status" aria-live="polite" aria-atomic="true"></p>
       </section>
       <section class="card" aria-label="Weight summary">
         <h2>Progress</h2>
         <div id="trackingSummary"></div>
         <div class="tracking-actions">
-          <button id="trackingWeek" class="ghost small" type="button" aria-pressed="true">Week</button>
-          <button id="trackingMonth" class="ghost small" type="button" aria-pressed="false">Month</button>
+          <button class="ghost small tracking-range" type="button" data-range-days="30" aria-pressed="true">1 month</button>
+          <button class="ghost small tracking-range" type="button" data-range-days="90" aria-pressed="false">3 months</button>
+          <button class="ghost small tracking-range" type="button" data-range-days="180" aria-pressed="false">6 months</button>
+          <button class="ghost small tracking-range" type="button" data-range-days="all" aria-pressed="false">All</button>
         </div>
         <div id="trackingChart"></div>
       </section>

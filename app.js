@@ -40,7 +40,8 @@ let atHome = null;
 let hideBought = false;
 let trackingStore = null;
 let editingTrackingId = null;
-let trackingPeriodDays = 7;
+let trackingRangeDays = 30;
+let trackingMessageTimer = null;
 const storageRecords = new Map();
 const pendingStorageWrites = new Map();
 let weekSaveDependsOnAtHome = false;
@@ -1333,8 +1334,17 @@ function trackingDateFromInput(value) {
   return date.toISOString();
 }
 
-function trackingMessage(message) {
-  document.getElementById("trackingMessage").textContent = message;
+function trackingMessage(message, tone = "", temporary = false) {
+  clearTimeout(trackingMessageTimer);
+  const status = document.getElementById("trackingMessage");
+  status.className = `tracking-message${tone ? ` ${tone}` : ""}`;
+  status.textContent = message;
+  if (temporary) {
+    trackingMessageTimer = setTimeout(() => {
+      status.textContent = "";
+      status.className = "tracking-message";
+    }, 5000);
+  }
 }
 
 function resetTrackingForm() {
@@ -1358,13 +1368,20 @@ function saveTrackingEntry(event) {
     const old = trackingStore.data.records.find(record => record.id === editingTrackingId);
     const date = old && localDateInput(new Date(old.date)) === chosenDate
       ? old.date : trackingDateFromInput(chosenDate);
-    if (editingTrackingId) trackingStore.edit(editingTrackingId, value, date);
-    else trackingStore.add(value, date);
+    let savedRecord;
+    if (editingTrackingId) {
+      trackingStore.edit(editingTrackingId, value, date);
+      savedRecord = trackingStore.data.records.find(record => record.id === editingTrackingId);
+    } else {
+      savedRecord = trackingStore.add(value, date);
+    }
+    document.activeElement?.blur();
     resetTrackingForm();
     renderTracking();
-    trackingMessage("Entry saved.");
+    trackingMessage(`Saved: ${savedRecord.value} kg for ${new Date(savedRecord.date).toLocaleDateString()}.`, "success", true);
+    document.getElementById("trackingMessage").scrollIntoView({ block: "nearest" });
   } catch (error) {
-    trackingMessage(error.message);
+    trackingMessage(error.message, "error");
   }
 }
 
@@ -1382,7 +1399,7 @@ function renderTracking() {
   };
   document.getElementById("trackingSummary").innerHTML = latest
     ? `<p><strong>Latest:</strong> ${latest.value} kg · ${escapeHtml(new Date(latest.date).toLocaleDateString())}</p>
-       <p>7-day change: ${escapeHtml(changeText(7))} · 30-day change: ${escapeHtml(changeText(30))}</p>`
+       <p>30-day change: ${escapeHtml(changeText(30))} · 90-day change: ${escapeHtml(changeText(90))}</p>`
     : "<p class=\"meta\">No weight recorded yet.</p>";
   document.getElementById("trackingHistory").innerHTML = records.length
     ? `<ul class="tracking-history">${records.map(record => `<li>
@@ -1391,12 +1408,11 @@ function renderTracking() {
         <button class="ghost small" type="button" data-track-delete="${record.id}">Delete</button></span>
       </li>`).join("")}</ul>`
     : "<p class=\"meta\">No entries yet.</p>";
-  document.getElementById("trackingWeek").setAttribute("aria-pressed", String(trackingPeriodDays === 7));
-  document.getElementById("trackingMonth").setAttribute("aria-pressed", String(trackingPeriodDays === 30));
+  document.querySelectorAll(".tracking-range").forEach(button => {
+    button.setAttribute("aria-pressed", String(button.dataset.rangeDays === (trackingRangeDays ?? "all").toString()));
+  });
   const chart = document.getElementById("trackingChart");
-  const end = latest ? Date.parse(latest.date) : Date.now();
-  const start = end - trackingPeriodDays * 86400000;
-  const points = [...records].reverse().filter(record => Date.parse(record.date) >= start && Date.parse(record.date) <= end);
+  const { points, start, end } = TrackingModel.weightRange(records, trackingRangeDays);
   if (!points.length) {
     chart.innerHTML = "<p class=\"meta\">No entries in this period.</p>";
     return;
@@ -1406,11 +1422,11 @@ function renderTracking() {
   const max = Math.max(...values);
   const span = max - min || 1;
   const positions = points.map(record => ({
-    x: 12 + (Date.parse(record.date) - start) / (end - start) * 296,
+    x: end === start ? 160 : 12 + (Date.parse(record.date) - start) / (end - start) * 296,
     y: 110 - (record.value - min) / span * 90
   }));
   chart.innerHTML = `<svg class="tracking-chart" viewBox="0 0 320 130" role="img"
-      aria-label="Weight over the last ${trackingPeriodDays} days, from ${min} to ${max} kilograms">
+      aria-label="Weight over ${trackingRangeDays === null ? "all available history" : `the latest ${trackingRangeDays} days`}, from ${min} to ${max} kilograms">
       <line x1="12" y1="110" x2="308" y2="110" stroke="currentColor" opacity=".35"/>
       <polyline points="${positions.map(point => `${point.x},${point.y}`).join(" ")}" fill="none" stroke="currentColor" stroke-width="2"/>
       ${positions.map(point => `<circle cx="${point.x}" cy="${point.y}" r="4" fill="currentColor"/>`).join("")}
@@ -1421,9 +1437,12 @@ function setupTracking() {
   resetTrackingForm();
   document.getElementById("trackingForm").addEventListener("submit", saveTrackingEntry);
   document.getElementById("trackingCancel").addEventListener("click", resetTrackingForm);
-  for (const [id, days] of [["trackingWeek", 7], ["trackingMonth", 30]]) {
-    document.getElementById(id).addEventListener("click", () => { trackingPeriodDays = days; renderTracking(); });
-  }
+  document.querySelectorAll(".tracking-range").forEach(button => {
+    button.addEventListener("click", () => {
+      trackingRangeDays = button.dataset.rangeDays === "all" ? null : Number(button.dataset.rangeDays);
+      renderTracking();
+    });
+  });
   document.getElementById("trackingHistory").addEventListener("click", event => {
     const edit = event.target.closest("[data-track-edit]");
     const remove = event.target.closest("[data-track-delete]");

@@ -800,9 +800,37 @@ select {
   color: var(--accent);
 }
 
-#trackingWeek[aria-pressed="true"],
-#trackingMonth[aria-pressed="true"] {
+.tracking-range[aria-pressed="true"] {
   background: var(--accent-soft);
+}
+
+.tracking-message {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--accent-soft);
+  font-weight: 700;
+}
+
+.tracking-message:empty {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.tracking-message.success {
+  border-color: #b8d4c0;
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.tracking-message.error {
+  border-color: #e0b7b7;
+  background: #fff0f0;
+  color: var(--danger);
 }
 
 .app-footer {
