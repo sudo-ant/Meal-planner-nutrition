@@ -120,6 +120,30 @@
 
     <section id="trackingPanel" class="panel">
       <section class="card">
+        <h2>Daily progress</h2>
+        <form id="dailyForm" class="tracking-form">
+          <label for="dailyDate">Date</label>
+          <input id="dailyDate" type="date" required>
+          <label for="dailyPlan">Followed plan</label>
+          <select id="dailyPlan"><option value="">Not recorded</option><option value="yes">Yes</option><option value="no">No</option></select>
+          <label for="dailyGym">Gym attendance</label>
+          <select id="dailyGym"><option value="">Not recorded</option><option value="yes">Yes</option><option value="no">No</option></select>
+          <label for="dailyWater">Water (cups)</label>
+          <input id="dailyWater" type="number" inputmode="decimal" min="0" step="any" placeholder="Not recorded">
+          <p class="meta">Not recorded clears a saved value for this date. Zero cups is a recorded value.</p>
+          <button id="dailySave" class="secondary" type="submit">Save day</button>
+        </form>
+        <p id="dailyMessage" class="tracking-message" role="status" aria-live="polite" aria-atomic="true"></p>
+      </section>
+      <section class="card">
+        <h2>Daily summary</h2>
+        <div id="dailySummary"></div>
+      </section>
+      <section class="card">
+        <h2>Daily history</h2>
+        <div id="dailyHistory"></div>
+      </section>
+      <section class="card">
         <h2>Weight tracking</h2>
         <p class="meta">Saved in this browser. Export a backup to keep a separate copy.</p>
         <form id="trackingForm" class="tracking-form">
@@ -138,10 +162,10 @@
         <h2>Progress</h2>
         <div id="trackingSummary"></div>
         <div class="tracking-actions">
-          <button class="ghost small tracking-range" type="button" data-range-days="30" aria-pressed="true">1 month</button>
+          <button class="ghost small tracking-range" type="button" data-range-days="30" aria-pressed="false">1 month</button>
           <button class="ghost small tracking-range" type="button" data-range-days="90" aria-pressed="false">3 months</button>
           <button class="ghost small tracking-range" type="button" data-range-days="180" aria-pressed="false">6 months</button>
-          <button class="ghost small tracking-range" type="button" data-range-days="all" aria-pressed="false">All</button>
+          <button class="ghost small tracking-range" type="button" data-range-days="all" aria-pressed="true">All</button>
         </div>
         <div id="trackingChart"></div>
       </section>

@@ -40,8 +40,9 @@ let atHome = null;
 let hideBought = false;
 let trackingStore = null;
 let editingTrackingId = null;
-let trackingRangeDays = 30;
+let trackingRangeDays = null;
 let trackingMessageTimer = null;
+let dailyMessageTimer = null;
 const storageRecords = new Map();
 const pendingStorageWrites = new Map();
 let weekSaveDependsOnAtHome = false;
@@ -1386,8 +1387,60 @@ function saveTrackingEntry(event) {
 }
 
 function sortedTrackingRecords() {
-  return [...(trackingStore?.data.records ?? [])].sort((a, b) =>
+  return [...(trackingStore?.data.records ?? [])].filter(record => record.metric === "weight").sort((a, b) =>
     Date.parse(b.date) - Date.parse(a.date) || a.id.localeCompare(b.id));
+}
+
+function dailyRecords(day) {
+  return (trackingStore?.data.records ?? []).filter(record => record.day === day);
+}
+
+function loadDailyDate() {
+  const day = document.getElementById("dailyDate").value;
+  const records = dailyRecords(day);
+  const choice = metric => {
+    const value = records.find(record => record.metric === metric)?.value;
+    return value === true ? "yes" : value === false ? "no" : "";
+  };
+  document.getElementById("dailyPlan").value = choice("plan_followed");
+  document.getElementById("dailyGym").value = choice("gym_attendance");
+  document.getElementById("dailyWater").value = records.find(record => record.metric === "water_cups")?.value ?? "";
+  document.getElementById("dailySave").textContent = records.length ? "Update day" : "Save day";
+}
+
+function dailyMessage(message, tone = "", temporary = false) {
+  clearTimeout(dailyMessageTimer);
+  const status = document.getElementById("dailyMessage");
+  status.className = `tracking-message${tone ? ` ${tone}` : ""}`;
+  status.textContent = message;
+  if (temporary) dailyMessageTimer = setTimeout(() => {
+    status.textContent = "";
+    status.className = "tracking-message";
+  }, 5000);
+}
+
+function renderDaily() {
+  const records = trackingStore?.data.records ?? [];
+  const summary = days => {
+    const result = TrackingModel.dailySummary(records, days, localDateInput());
+    const plan = result.plan.recordedDays
+      ? `${result.plan.yesDays} of ${result.plan.recordedDays} recorded days (${result.plan.percentage}%)`
+      : "No days recorded";
+    const water = result.water.recordedDays
+      ? `${Math.round(result.water.averageCups * 10) / 10} cups/day across ${result.water.recordedDays} recorded days`
+      : "No days recorded";
+    return `<div><h3>Last ${days} days</h3><p>Plan: ${plan}</p><p>Gym visits: ${result.gym.attendanceDays}</p><p>Water: ${water}</p></div>`;
+  };
+  document.getElementById("dailySummary").innerHTML = summary(7) + summary(30);
+  const days = [...new Set(records.filter(record => record.day).map(record => record.day))].sort().reverse();
+  const label = (day, metric) => {
+    const value = records.find(record => record.day === day && record.metric === metric)?.value;
+    return value === undefined ? "—" : metric === "water_cups" ? `${value} cups` : value ? "Yes" : "No";
+  };
+  document.getElementById("dailyHistory").innerHTML = days.length
+    ? `<ul class="tracking-history">${days.map(day => `<li><span><strong>${day}</strong> · Plan ${label(day, "plan_followed")} · Gym ${label(day, "gym_attendance")} · Water ${label(day, "water_cups")}</span><button class="ghost small" type="button" data-daily-edit="${day}">Edit</button></li>`).join("")}</ul>`
+    : "<p class=\"meta\">No daily progress recorded yet.</p>";
+  loadDailyDate();
 }
 
 function renderTracking() {
@@ -1435,6 +1488,31 @@ function renderTracking() {
 
 function setupTracking() {
   resetTrackingForm();
+  document.getElementById("dailyDate").value = localDateInput();
+  document.getElementById("dailyDate").addEventListener("change", loadDailyDate);
+  document.getElementById("dailyForm").addEventListener("submit", event => {
+    event.preventDefault();
+    if (!trackingStore) return;
+    const day = document.getElementById("dailyDate").value;
+    const answer = id => ({ yes: true, no: false })[document.getElementById(id).value] ?? null;
+    const waterInput = document.getElementById("dailyWater").value;
+    const water = waterInput === "" ? null : Number(waterInput);
+    try {
+      trackingStore.saveDaily(day, { plan_followed: answer("dailyPlan"),
+        gym_attendance: answer("dailyGym"), water_cups: water });
+      document.activeElement?.blur();
+      renderDaily();
+      dailyMessage(`Saved daily progress for ${day}.`, "success", true);
+      document.getElementById("dailyMessage").scrollIntoView({ block: "nearest" });
+    } catch (error) { dailyMessage(error.message, "error"); }
+  });
+  document.getElementById("dailyHistory").addEventListener("click", event => {
+    const edit = event.target.closest("[data-daily-edit]");
+    if (!edit) return;
+    document.getElementById("dailyDate").value = edit.dataset.dailyEdit;
+    loadDailyDate();
+    document.getElementById("dailyForm").scrollIntoView({ block: "start" });
+  });
   document.getElementById("trackingForm").addEventListener("submit", saveTrackingEntry);
   document.getElementById("trackingCancel").addEventListener("click", resetTrackingForm);
   document.querySelectorAll(".tracking-range").forEach(button => {
@@ -1479,6 +1557,7 @@ function setupTracking() {
     try {
       const added = trackingStore.importJson(await file.text());
       renderTracking();
+      renderDaily();
       trackingMessage(`${added} ${added === 1 ? "entry" : "entries"} imported.`);
     } catch (error) { trackingMessage(`Import failed: ${error.message}`); }
     event.target.value = "";
@@ -1486,9 +1565,11 @@ function setupTracking() {
   try {
     trackingStore = TrackingModel.open(localStorage);
     renderTracking();
+    renderDaily();
   } catch (error) {
     trackingMessage(`Tracking could not load: ${error.message} Existing saved data was left untouched.`);
     document.getElementById("trackingSave").disabled = true;
+    document.getElementById("dailySave").disabled = true;
     document.getElementById("trackingExport").disabled = true;
   }
 }

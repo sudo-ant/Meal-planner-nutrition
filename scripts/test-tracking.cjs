@@ -60,7 +60,7 @@ test("export and import round-trip, repeated import adds no duplicates", () => {
   assert.equal(second.importJson(backup), 0);
   assert.deepEqual(second.data.records, first.data.records);
   assert.equal(JSON.parse(backup).appId, Tracking.APP_ID);
-  assert.equal(JSON.parse(backup).schemaVersion, 1);
+  assert.equal(JSON.parse(backup).schemaVersion, 2);
 });
 
 test("malformed imports and ID conflicts leave current data unchanged", () => {
@@ -69,7 +69,7 @@ test("malformed imports and ID conflicts leave current data unchanged", () => {
   store.add(70, d(1), "one");
   const before = storage.getItem(Tracking.KEY);
   for (const invalid of ["not json", "{}", JSON.stringify({ appId: Tracking.APP_ID,
-    schemaVersion: 1, exportedAt: d(9), records: [{ id: "bad" }] })]) {
+    schemaVersion: 2, exportedAt: d(9), records: [{ id: "bad" }] })]) {
     assert.throws(() => store.importJson(invalid));
     assert.equal(storage.getItem(Tracking.KEY), before);
   }
@@ -99,22 +99,110 @@ test("concurrent edits are rejected instead of overwriting saved data", () => {
 });
 
 test("failed schema migration keeps canonical data and a raw backup", () => {
-  const old = JSON.stringify({ schemaVersion: 0, records: [{ old: true }] });
+  const record = { id: "old-weight", metric: "weight", date: d(1), value: 70, unit: "kg", source: "manual" };
+  const old = JSON.stringify({ schemaVersion: 1, records: [record] });
   const storage = memoryStorage({ [Tracking.KEY]: old });
   assert.throws(() => Tracking.migrateSchema(storage, () => { throw new Error("failed"); }), /failed/);
   assert.equal(storage.getItem(Tracking.KEY), old);
-  assert.equal(storage.getItem("studentFoodPlanner.nutrition.tracking.backup.v0"), old);
-  const result = Tracking.migrateSchema(storage, () => ({ schemaVersion: 1, records: [] }));
-  assert.equal(result.schemaVersion, 1);
-  assert.equal(Tracking.migrateSchema(storage, () => { throw new Error("must not run"); }).schemaVersion, 1);
+  assert.equal(storage.getItem("studentFoodPlanner.nutrition.tracking.backup.v1"), old);
+  const result = Tracking.migrateSchema(storage);
+  assert.equal(result.schemaVersion, 2);
+  assert.deepEqual(result.records, [record]);
+  assert.equal(Tracking.migrateSchema(storage, () => { throw new Error("must not run"); }).schemaVersion, 2);
 });
 
 test("a failed migration backup write leaves canonical data untouched", () => {
-  const old = JSON.stringify({ schemaVersion: 0, records: [{ old: true }] });
+  const old = JSON.stringify({ schemaVersion: 1, records: [] });
   const storage = memoryStorage({ [Tracking.KEY]: old });
   storage.setItem = () => { throw new Error("quota"); };
-  assert.throws(() => Tracking.migrateSchema(storage, () => ({ schemaVersion: 1, records: [] })), /quota/);
+  assert.throws(() => Tracking.migrateSchema(storage), /quota/);
   assert.equal(storage.getItem(Tracking.KEY), old);
+});
+
+test("a failed canonical migration write retains v1 and its raw backup", () => {
+  const raw = JSON.stringify({ schemaVersion: 1, records: [] });
+  const storage = memoryStorage({ [Tracking.KEY]: raw });
+  const originalSet = storage.setItem;
+  storage.setItem = (key, value) => {
+    if (key === Tracking.KEY) throw new Error("quota");
+    originalSet(key, value);
+  };
+  assert.throws(() => Tracking.open(storage), /quota/);
+  assert.equal(storage.getItem(Tracking.KEY), raw);
+  assert.equal(storage.getItem("studentFoodPlanner.nutrition.tracking.backup.v1"), raw);
+});
+
+test("opening v1 migrates once, retaining exact weight records and raw backup", () => {
+  const record = { id: "weight-1", metric: "weight", date: d(1), value: 70.25, unit: "kg", source: "manual", extra: "keep" };
+  const raw = JSON.stringify({ schemaVersion: 1, records: [record] });
+  const storage = memoryStorage({ [Tracking.KEY]: raw });
+  const first = Tracking.open(storage);
+  assert.deepEqual(first.data.records, [record]);
+  assert.equal(storage.getItem("studentFoodPlanner.nutrition.tracking.backup.v1"), raw);
+  const canonical = storage.getItem(Tracking.KEY);
+  assert.deepEqual(Tracking.open(storage).data, first.data);
+  assert.equal(storage.getItem(Tracking.KEY), canonical);
+});
+
+test("daily values update by date without duplicate records or changed IDs", () => {
+  const store = Tracking.open(memoryStorage());
+  store.saveDaily("2026-11-29", { plan_followed: false, gym_attendance: true, water_cups: 0 });
+  const original = structuredClone(store.data.records);
+  store.saveDaily("2026-11-29", { plan_followed: true, gym_attendance: false, water_cups: 3 });
+  assert.equal(store.data.records.length, 3);
+  assert.deepEqual(store.data.records.map(record => record.id), original.map(record => record.id));
+  assert.deepEqual(store.data.records.map(record => record.value), [true, false, 3]);
+  store.saveDaily("2026-11-29", { plan_followed: null, gym_attendance: null, water_cups: null });
+  assert.equal(store.data.records.length, 0);
+});
+
+test("daily summaries exclude unrecorded days and count explicit No and zero", () => {
+  const store = Tracking.open(memoryStorage());
+  store.saveDaily("2026-11-23", { plan_followed: false, gym_attendance: false, water_cups: 0 });
+  store.saveDaily("2026-11-29", { plan_followed: true, gym_attendance: true, water_cups: 4 });
+  store.saveDaily("2026-10-20", { plan_followed: true, gym_attendance: true, water_cups: 99 });
+  const seven = Tracking.dailySummary(store.data.records, 7, "2026-11-29");
+  assert.deepEqual(seven.plan, { yesDays: 1, recordedDays: 2, percentage: 50 });
+  assert.deepEqual(seven.gym, { attendanceDays: 1 });
+  assert.deepEqual(seven.water, { recordedDays: 2, averageCups: 2 });
+  assert.deepEqual(Tracking.dailySummary(store.data.records, 30, "2026-11-29"), seven);
+});
+
+test("v2 export imports every metric once and rejects date conflicts atomically", () => {
+  const first = Tracking.open(memoryStorage());
+  first.add(70, d(1), "weight-1");
+  first.saveDaily("2026-11-29", { plan_followed: false, gym_attendance: true, water_cups: 0 });
+  const backup = first.exportJson(new Date(d(29)));
+  const storage = memoryStorage();
+  const second = Tracking.open(storage);
+  assert.equal(second.importJson(backup), 4);
+  assert.equal(second.importJson(backup), 0);
+  assert.deepEqual(second.data, first.data);
+  const before = storage.getItem(Tracking.KEY);
+  const conflict = JSON.parse(backup);
+  conflict.records.find(record => record.metric === "plan_followed").id = "other-id";
+  assert.throws(() => second.importJson(JSON.stringify(conflict)), /conflicts/);
+  assert.equal(storage.getItem(Tracking.KEY), before);
+});
+
+test("invalid daily imports and updates leave saved data untouched", () => {
+  const storage = memoryStorage();
+  const store = Tracking.open(storage);
+  const before = storage.getItem(Tracking.KEY);
+  assert.throws(() => store.saveDaily("2026-11-29", { plan_followed: "yes", gym_attendance: null, water_cups: null }));
+  const bad = JSON.parse(store.exportJson(new Date(d(29))));
+  bad.records.push({ id: "bad", metric: "water_cups", date: d(29), day: "2026-11-29", value: -1, unit: "cups", source: "manual" });
+  assert.throws(() => store.importJson(JSON.stringify(bad)));
+  assert.equal(storage.getItem(Tracking.KEY), before);
+});
+
+test("a valid v1 export remains importable with weight IDs unchanged", () => {
+  const record = { id: "old-weight", metric: "weight", date: d(1), value: 70, unit: "kg", source: "manual" };
+  const oldExport = JSON.stringify({ appId: Tracking.APP_ID, schemaVersion: 1, exportedAt: d(2), records: [record] });
+  const store = Tracking.open(memoryStorage());
+  assert.equal(store.importJson(oldExport), 1);
+  assert.equal(store.importJson(oldExport), 0);
+  assert.deepEqual(store.data.records, [record]);
 });
 
 test("30-day and 90-day changes use the latest qualifying earlier reading", () => {
@@ -138,7 +226,8 @@ test("chart ranges include boundary dates and All includes full history", () => 
   const before = days => new Date(latest - days * 86400000).toISOString();
   const records = [181, 180, 91, 90, 31, 30, 0].map(days =>
     ({ id: String(days), metric: "weight", date: before(days), value: 70 }));
-  assert.deepEqual(Tracking.weightRange(records).points.map(record => record.id), ["30", "0"]);
+  assert.deepEqual(Tracking.weightRange(records).points.map(record => record.id), ["181", "180", "91", "90", "31", "30", "0"]);
+  assert.deepEqual(Tracking.weightRange(records, 30).points.map(record => record.id), ["30", "0"]);
   assert.deepEqual(Tracking.weightRange(records, 90).points.map(record => record.id), ["90", "31", "30", "0"]);
   assert.deepEqual(Tracking.weightRange(records, 180).points.map(record => record.id), ["180", "91", "90", "31", "30", "0"]);
   assert.deepEqual(Tracking.weightRange(records, null).points.map(record => record.id), ["181", "180", "91", "90", "31", "30", "0"]);

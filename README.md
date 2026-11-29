@@ -24,6 +24,6 @@ The permanent GitHub Pages URL is `https://sudo-ant.github.io/Meal-planner-nutri
 
 ## Local data
 
-See [PROJECT.md](PROJECT.md) for the Tracking schema, storage audit, migration rules, and backup/restore behaviour. Local state is browser and origin specific. Export Tracking JSON regularly, especially before changing devices or clearing browser data.
+Tracking schemaVersion 2 stores weight plus daily plan Yes/No, gym attendance Yes/No, and water cups. Missing daily records remain unrecorded; summaries exclude missing days. On first open, v1 weight records migrate unchanged after a raw v1 backup is saved. Export/import handles the complete v2 dataset with validation, duplicate prevention, and conflict rejection. See [PROJECT.md](PROJECT.md) for the full schema, storage audit, migration rules, and backup/restore behaviour. Local state is browser and origin specific. Export Tracking JSON regularly, especially before changing devices or clearing browser data.
 
 The approved pasta/noodle target is about 80 g cooked per person. Approximately 40 g dry per person is the current practical trial amount, capped by the recipe's earlier amount; it is not an exact cooked-to-dry conversion.
