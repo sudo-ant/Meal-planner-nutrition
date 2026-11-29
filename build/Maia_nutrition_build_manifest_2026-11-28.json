@@ -1,0 +1,22 @@
+{
+  "review_status": "SIGNED OFF",
+  "review_date": "2026-11-28",
+  "source_repository": "sudo-ant/Meal-planner",
+  "source_path": "data/recipes.json",
+  "source_git_blob_sha": "bf1b9524b8346cd6650f0beb138bef59fdbe5b63",
+  "source_recipe_count": 61,
+  "nutrition_recipe_count": 55,
+  "nutrition_batch_count": 70,
+  "omitted_recipe_count": 6,
+  "carb_classification": {
+    "integrated": 15,
+    "optional": 24,
+    "none_or_minor": 16
+  },
+  "rice_rule": "Maia 30 cl mug: 1/4 mug dry for 2 portions; a little under 1/2 mug dry for 3; 1/2 mug dry for 4; target about 80 g cooked/person.",
+  "potato_rule": "150 g/person when included; never increase an existing lower recipe amount merely to reach the allowance.",
+  "pasta_noodle_rule": "Target about 80 g cooked/person. Builder uses ~40 g dry/person as a practical approximation, capped at the existing recipe amount; verify against Maia's actual brands during trial feedback.",
+  "status": "signed-off-provisional",
+  "feedback": "Maia should test portions, satiety, practicality and leftovers before the nutrition version is treated as final in use.",
+  "stable_app_boundary": "Existing stable Meal Planner remains unchanged."
+}

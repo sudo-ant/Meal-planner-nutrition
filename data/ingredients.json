@@ -1,0 +1,1752 @@
+[
+  {
+    "id": "chicken_breast",
+    "name": "Chicken breast",
+    "category": "Meat",
+    "shopping": true,
+    "atHomeCandidate": false,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "g"
+    },
+    "packs": [
+      {
+        "id": "chicken_breast_700g",
+        "label": "Chicken breast pack — about 700 g",
+        "shopHint": "Peito de Frango Continente",
+        "amount": 700,
+        "unit": "g",
+        "preferred": true
+      },
+      {
+        "id": "chicken_breast_1200g",
+        "label": "Chicken breast pack — about 1.2 kg",
+        "amount": 1200,
+        "unit": "g"
+      }
+    ]
+  },
+  {
+    "id": "turkey_strips",
+    "name": "Turkey strips",
+    "category": "Meat",
+    "shopping": true,
+    "atHomeCandidate": false,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "g"
+    },
+    "packs": [
+      {
+        "id": "turkey_strips_500g",
+        "label": "Turkey strips / Strogonoff de Peru — about 500 g",
+        "shopHint": "Strogonoff de Peru Continente",
+        "amount": 500,
+        "unit": "g",
+        "preferred": true
+      }
+    ]
+  },
+  {
+    "id": "turkey_jardineira",
+    "name": "Turkey Jardineira",
+    "category": "Meat",
+    "shopping": true,
+    "atHomeCandidate": false,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "g"
+    },
+    "packs": [
+      {
+        "id": "turkey_jardineira_600g",
+        "label": "Jardineira de Peru — about 600 g",
+        "shopHint": "Jardineira de Peru Continente",
+        "amount": 600,
+        "unit": "g",
+        "preferred": true
+      }
+    ]
+  },
+  {
+    "id": "beef_mince",
+    "name": "Beef mince",
+    "category": "Meat",
+    "shopping": true,
+    "atHomeCandidate": false,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "g"
+    },
+    "packs": [
+      {
+        "id": "beef_mince_465g",
+        "label": "Prepared beef mince — 465 g",
+        "shopHint": "Preparado de Carne Picada de Bovino Continente",
+        "amount": 465,
+        "unit": "g",
+        "preferred": true
+      }
+    ]
+  },
+  {
+    "id": "tuna_natural",
+    "name": "Tuna",
+    "category": "Fish",
+    "shopping": true,
+    "atHomeCandidate": true,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "g"
+    },
+    "packs": [
+      {
+        "id": "tuna_small_85g_drained",
+        "label": "Small tuna tin — 120 g / about 85 g drained",
+        "shopHint": "Atum ao Natural Continente",
+        "amount": 85,
+        "unit": "g"
+      },
+      {
+        "id": "tuna_large_270g_drained",
+        "label": "Large tuna tin — about 385 g / 270 g drained",
+        "shopHint": "Atum ao Natural Continente",
+        "amount": 270,
+        "unit": "g",
+        "preferred": true
+      }
+    ]
+  },
+  {
+    "id": "tuna_olive_oil",
+    "name": "Tuna in olive oil",
+    "category": "Fish",
+    "shopping": true,
+    "atHomeCandidate": true,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "g"
+    },
+    "packs": [
+      {
+        "id": "tuna_olive_oil_250g_drained",
+        "label": "Tuna in olive oil — 385 g / 250 g drained",
+        "shopHint": "Atum em Azeite Continente",
+        "amount": 250,
+        "unit": "g",
+        "preferred": true
+      }
+    ]
+  },
+  {
+    "id": "frozen_hake_medallions",
+    "name": "Medalhões de Pescada do Cabo",
+    "category": "Fish",
+    "shopping": true,
+    "atHomeCandidate": false,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "g"
+    },
+    "packs": [
+      {
+        "id": "hake_medallions_400g",
+        "label": "Medalhões de Pescada do Cabo — 400 g",
+        "shopHint": "Medalhões de Pescada do Cabo Ultracongelados Continente",
+        "amount": 400,
+        "unit": "g",
+        "preferred": true
+      }
+    ]
+  },
+  {
+    "id": "frozen_salmon_portions",
+    "name": "Frozen salmon portions",
+    "category": "Fish",
+    "shopping": true,
+    "atHomeCandidate": false,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "g"
+    },
+    "packs": [
+      {
+        "id": "salmon_250g",
+        "label": "Frozen salmon — 250 g (2 × 125 g)",
+        "amount": 250,
+        "unit": "g",
+        "preferred": true
+      },
+      {
+        "id": "salmon_500g",
+        "label": "Frozen salmon — 500 g (4 × 125 g)",
+        "amount": 500,
+        "unit": "g"
+      }
+    ]
+  },
+  {
+    "id": "sardines",
+    "name": "Sardines",
+    "category": "Fish",
+    "shopping": true,
+    "atHomeCandidate": true,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "tin"
+    }
+  },
+  {
+    "id": "eggs",
+    "name": "Eggs",
+    "category": "Eggs",
+    "shopping": true,
+    "atHomeCandidate": false,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "piece"
+    }
+  },
+  {
+    "id": "chickpeas",
+    "name": "Chickpeas",
+    "category": "Pulses",
+    "shopping": true,
+    "atHomeCandidate": true,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "g"
+    },
+    "packs": [
+      {
+        "id": "chickpeas_400g_drained",
+        "label": "Cooked chickpeas — 540 g / about 400 g drained",
+        "amount": 400,
+        "unit": "g",
+        "preferred": true
+      }
+    ]
+  },
+  {
+    "id": "black_beans",
+    "name": "Black beans",
+    "category": "Pulses",
+    "shopping": true,
+    "atHomeCandidate": true,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "g"
+    },
+    "packs": [
+      {
+        "id": "black_beans_260g_drained",
+        "label": "Cooked black beans — 420 g / about 260 g drained",
+        "amount": 260,
+        "unit": "g"
+      },
+      {
+        "id": "black_beans_520g_drained",
+        "label": "Cooked black beans — 820 g / about 520 g drained",
+        "amount": 520,
+        "unit": "g",
+        "preferred": true
+      }
+    ]
+  },
+  {
+    "id": "red_lentils",
+    "name": "Red lentils",
+    "category": "Pulses",
+    "shopping": true,
+    "atHomeCandidate": true,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "mug"
+    },
+    "packs": [
+      {
+        "id": "red_lentils_500g",
+        "label": "Red lentils — 500 g pack",
+        "amount": 500,
+        "unit": "g",
+        "preferred": true
+      }
+    ]
+  },
+  {
+    "id": "green_lentils",
+    "name": "Green/brown lentils",
+    "category": "Pulses",
+    "shopping": true,
+    "atHomeCandidate": true,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "mug"
+    },
+    "packs": [
+      {
+        "id": "green_lentils_500g",
+        "label": "Dry green/brown lentils — 500 g pack",
+        "amount": 500,
+        "unit": "g",
+        "preferred": true
+      }
+    ]
+  },
+  {
+    "id": "cooked_lentils",
+    "name": "Cooked lentils",
+    "category": "Pulses",
+    "shopping": true,
+    "atHomeCandidate": true,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "g"
+    },
+    "packs": [
+      {
+        "id": "cooked_lentils_390g",
+        "label": "Cooked lentils — 3 × 130 g drained",
+        "amount": 390,
+        "unit": "g",
+        "preferred": true
+      }
+    ]
+  },
+  {
+    "id": "rice",
+    "name": "Rice",
+    "category": "Dry goods",
+    "shopping": true,
+    "atHomeCandidate": true,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "mug"
+    }
+  },
+  {
+    "id": "dry_pasta",
+    "name": "Dry pasta",
+    "category": "Dry goods",
+    "shopping": true,
+    "atHomeCandidate": true,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "g"
+    },
+    "packs": [
+      {
+        "id": "dry_pasta_500g",
+        "label": "Pasta — 500 g pack",
+        "amount": 500,
+        "unit": "g",
+        "preferred": true
+      }
+    ]
+  },
+  {
+    "id": "dry_noodles",
+    "name": "Noodles",
+    "category": "Dry goods",
+    "shopping": true,
+    "atHomeCandidate": true,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "g"
+    }
+  },
+  {
+    "id": "rice_noodles",
+    "name": "Rice noodles",
+    "category": "Dry goods",
+    "shopping": true,
+    "atHomeCandidate": true,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "g"
+    }
+  },
+  {
+    "id": "tortilla_wraps",
+    "name": "Tortilla wraps",
+    "category": "Dry goods",
+    "shopping": true,
+    "atHomeCandidate": true,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "piece"
+    }
+  },
+  {
+    "id": "rice_paper_wrappers",
+    "name": "Rice-paper wrappers",
+    "category": "Dry goods",
+    "shopping": true,
+    "atHomeCandidate": true,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "piece"
+    }
+  },
+  {
+    "id": "garlic_parsley_breadcrumbs",
+    "name": "Garlic & parsley breadcrumbs",
+    "category": "Dry goods",
+    "shopping": true,
+    "atHomeCandidate": true,
+    "aggregation": {
+      "mode": "presence"
+    },
+    "packs": [
+      {
+        "id": "garlic_parsley_breadcrumbs_240g",
+        "label": "Garlic & parsley breadcrumbs — 240 g",
+        "shopHint": "Pão Ralado de Alho e Salsa Continente",
+        "amount": 240,
+        "unit": "g",
+        "preferred": true
+      }
+    ]
+  },
+  {
+    "id": "chopped_tomatoes",
+    "name": "Chopped tomatoes",
+    "category": "Tinned goods",
+    "shopping": true,
+    "atHomeCandidate": true,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "g"
+    },
+    "packs": [
+      {
+        "id": "chopped_tomatoes_400g",
+        "label": "Chopped tomatoes — 400 g tin",
+        "amount": 400,
+        "unit": "g",
+        "preferred": true
+      }
+    ]
+  },
+  {
+    "id": "coconut_milk",
+    "name": "Coconut milk",
+    "category": "Tinned goods",
+    "shopping": true,
+    "atHomeCandidate": true,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "ml"
+    },
+    "packs": [
+      {
+        "id": "coconut_milk_400ml",
+        "label": "Coconut milk — 400 ml tin",
+        "amount": 400,
+        "unit": "ml",
+        "preferred": true
+      }
+    ]
+  },
+  {
+    "id": "cooking_cream",
+    "name": "Cooking cream",
+    "category": "Dairy",
+    "shopping": true,
+    "atHomeCandidate": false,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "ml"
+    },
+    "packs": [
+      {
+        "id": "cooking_cream_200ml",
+        "label": "Cooking cream — 200 ml pack",
+        "amount": 200,
+        "unit": "ml",
+        "preferred": true
+      }
+    ]
+  },
+  {
+    "id": "mythos_yoghurt",
+    "name": "Mythos natural Greek yoghurt",
+    "category": "Dairy",
+    "shopping": true,
+    "atHomeCandidate": false,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "g"
+    },
+    "packs": [
+      {
+        "id": "mythos_yoghurt_500g",
+        "label": "Mythos Natural Greek yoghurt — 500 g (4 × 125 g)",
+        "shopHint": "Iogurte Grego Mythos Natural Continente",
+        "amount": 500,
+        "unit": "g",
+        "preferred": true
+      }
+    ]
+  },
+  {
+    "id": "feta",
+    "name": "Feta",
+    "category": "Dairy",
+    "shopping": true,
+    "atHomeCandidate": false,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "g"
+    },
+    "packs": [
+      {
+        "id": "feta_150g",
+        "label": "Feta — 150 g",
+        "shopHint": "Queijo Feta DOP Continente",
+        "amount": 150,
+        "unit": "g",
+        "preferred": true
+      }
+    ]
+  },
+  {
+    "id": "frozen_mixed_vegetables",
+    "name": "Frozen mixed vegetables",
+    "category": "Frozen",
+    "shopping": true,
+    "atHomeCandidate": false,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "g"
+    }
+  },
+  {
+    "id": "frozen_oriental_vegetables",
+    "name": "Frozen Oriental vegetables",
+    "category": "Frozen",
+    "shopping": true,
+    "atHomeCandidate": false,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "g"
+    },
+    "packs": [
+      {
+        "id": "oriental_veg_750g",
+        "label": "Frozen Oriental vegetables — 750 g bag",
+        "amount": 750,
+        "unit": "g",
+        "preferred": true
+      }
+    ]
+  },
+  {
+    "id": "frozen_jardineira_vegetables",
+    "name": "Frozen Jardineira vegetables",
+    "category": "Frozen",
+    "shopping": true,
+    "atHomeCandidate": false,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "g"
+    },
+    "packs": [
+      {
+        "id": "jardineira_veg_750g",
+        "label": "Frozen Jardineira vegetables — 750 g bag",
+        "amount": 750,
+        "unit": "g",
+        "preferred": true
+      }
+    ]
+  },
+  {
+    "id": "frozen_spinach",
+    "name": "Frozen spinach",
+    "category": "Frozen",
+    "shopping": true,
+    "atHomeCandidate": false,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "g"
+    },
+    "packs": [
+      {
+        "id": "frozen_spinach_750g",
+        "label": "Frozen spinach — 750 g bag",
+        "amount": 750,
+        "unit": "g",
+        "preferred": true
+      }
+    ]
+  },
+  {
+    "id": "frozen_peas",
+    "name": "Frozen peas",
+    "category": "Frozen",
+    "shopping": true,
+    "atHomeCandidate": false,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "g"
+    }
+  },
+  {
+    "id": "edamame",
+    "name": "Shelled edamame",
+    "category": "Frozen",
+    "shopping": true,
+    "atHomeCandidate": false,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "g"
+    },
+    "packs": [
+      {
+        "id": "edamame_400g",
+        "label": "Shelled edamame — 400 g bag",
+        "amount": 400,
+        "unit": "g",
+        "preferred": true
+      }
+    ]
+  },
+  {
+    "id": "potatoes",
+    "name": "Potatoes",
+    "category": "Vegetables",
+    "shopping": true,
+    "atHomeCandidate": false,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "g"
+    }
+  },
+  {
+    "id": "green_beans",
+    "name": "Green beans",
+    "category": "Vegetables",
+    "shopping": true,
+    "atHomeCandidate": false,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "g"
+    },
+    "packs": [
+      {
+        "id": "green_beans_500g",
+        "label": "Green beans — 500 g",
+        "shopHint": "Feijão Verde Continente",
+        "amount": 500,
+        "unit": "g",
+        "preferred": true
+      }
+    ]
+  },
+  {
+    "id": "onion",
+    "name": "Onion",
+    "category": "Vegetables",
+    "shopping": true,
+    "atHomeCandidate": false,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "piece"
+    }
+  },
+  {
+    "id": "garlic",
+    "name": "Garlic",
+    "category": "Vegetables",
+    "shopping": true,
+    "atHomeCandidate": true,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "clove"
+    }
+  },
+  {
+    "id": "mushrooms",
+    "name": "Mushrooms",
+    "category": "Vegetables",
+    "shopping": true,
+    "atHomeCandidate": false,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "g"
+    }
+  },
+  {
+    "id": "salad_leaves",
+    "name": "Salad leaves",
+    "category": "Vegetables",
+    "shopping": true,
+    "atHomeCandidate": false,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "bag"
+    }
+  },
+  {
+    "id": "cucumber",
+    "name": "Cucumber",
+    "category": "Vegetables",
+    "shopping": true,
+    "atHomeCandidate": false,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "piece"
+    }
+  },
+  {
+    "id": "fresh_tomato",
+    "name": "Tomato",
+    "category": "Vegetables",
+    "shopping": true,
+    "atHomeCandidate": false,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "piece"
+    }
+  },
+  {
+    "id": "chucha_tomatoes",
+    "name": "Tomate chucha",
+    "category": "Vegetables",
+    "shopping": true,
+    "atHomeCandidate": false,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "piece"
+    }
+  },
+  {
+    "id": "cherry_tomatoes",
+    "name": "Cherry tomatoes",
+    "category": "Vegetables",
+    "shopping": true,
+    "atHomeCandidate": false,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "g"
+    },
+    "packs": [
+      {
+        "id": "cherry_tomatoes_250g",
+        "label": "Cherry tomatoes — 250 g",
+        "shopHint": "Tomate Cherry — 250 g pack or similar",
+        "amount": 250,
+        "unit": "g",
+        "preferred": true
+      }
+    ]
+  },
+  {
+    "id": "red_onion",
+    "name": "Red onion",
+    "category": "Vegetables",
+    "shopping": true,
+    "atHomeCandidate": false,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "piece"
+    }
+  },
+  {
+    "id": "carrot",
+    "name": "Carrot",
+    "category": "Vegetables",
+    "shopping": true,
+    "atHomeCandidate": false,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "piece"
+    }
+  },
+  {
+    "id": "bell_pepper",
+    "name": "Pepper",
+    "category": "Vegetables",
+    "shopping": true,
+    "atHomeCandidate": false,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "piece"
+    }
+  },
+  {
+    "id": "pumpkin",
+    "name": "Frozen pumpkin chunks",
+    "category": "Frozen",
+    "shopping": true,
+    "atHomeCandidate": true,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "g"
+    },
+    "packs": [
+      {
+        "id": "frozen_pumpkin_750g",
+        "label": "Frozen pumpkin chunks — 750 g",
+        "shopHint": "Abóbora aos Pedaços Continente",
+        "amount": 750,
+        "unit": "g",
+        "preferred": true
+      }
+    ]
+  },
+  {
+    "id": "lemon",
+    "name": "Lemon",
+    "category": "Fruit",
+    "shopping": true,
+    "atHomeCandidate": false,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "piece"
+    }
+  },
+  {
+    "id": "lime",
+    "name": "Lime",
+    "category": "Fruit",
+    "shopping": true,
+    "atHomeCandidate": false,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "piece"
+    }
+  },
+  {
+    "id": "avocado",
+    "name": "Avocado",
+    "category": "Fruit",
+    "shopping": true,
+    "atHomeCandidate": false,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "piece"
+    }
+  },
+  {
+    "id": "fresh_chilli",
+    "name": "Fresh/frozen chilli",
+    "category": "Vegetables",
+    "shopping": true,
+    "atHomeCandidate": true,
+    "aggregation": {
+      "mode": "presence"
+    }
+  },
+  {
+    "id": "ginger",
+    "name": "Ginger",
+    "category": "Vegetables",
+    "shopping": true,
+    "atHomeCandidate": true,
+    "aggregation": {
+      "mode": "presence"
+    }
+  },
+  {
+    "id": "fresh_mint",
+    "name": "Mint",
+    "category": "Herbs",
+    "shopping": true,
+    "atHomeCandidate": false,
+    "aggregation": {
+      "mode": "presence"
+    }
+  },
+  {
+    "id": "fresh_coriander",
+    "name": "Coriander",
+    "category": "Herbs",
+    "shopping": true,
+    "atHomeCandidate": false,
+    "aggregation": {
+      "mode": "presence"
+    },
+    "packs": [
+      {
+        "id": "fresh_coriander_50g",
+        "label": "Fresh coriander — 50 g",
+        "shopHint": "Coentros Frescos Continente",
+        "amount": 50,
+        "unit": "g",
+        "preferred": true
+      }
+    ]
+  },
+  {
+    "id": "fresh_parsley",
+    "name": "Fresh parsley",
+    "category": "Herbs",
+    "shopping": true,
+    "atHomeCandidate": false,
+    "aggregation": {
+      "mode": "presence"
+    },
+    "packs": [
+      {
+        "id": "fresh_parsley_50g",
+        "label": "Fresh parsley — 50 g",
+        "shopHint": "Salsa Fresca Continente",
+        "amount": 50,
+        "unit": "g",
+        "preferred": true
+      }
+    ]
+  },
+  {
+    "id": "olives",
+    "name": "Olives",
+    "category": "Tinned goods",
+    "shopping": true,
+    "atHomeCandidate": true,
+    "aggregation": {
+      "mode": "presence"
+    }
+  },
+  {
+    "id": "sweetcorn",
+    "name": "Frozen sweetcorn",
+    "category": "Frozen",
+    "shopping": true,
+    "atHomeCandidate": false,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "g"
+    },
+    "packs": [
+      {
+        "id": "frozen_sweetcorn_500g",
+        "label": "Frozen sweetcorn — 500 g",
+        "shopHint": "Milho Doce Continente",
+        "amount": 500,
+        "unit": "g",
+        "preferred": true
+      }
+    ]
+  },
+  {
+    "id": "stock_cube",
+    "name": "Stock cube",
+    "category": "Seasoning",
+    "shopping": true,
+    "atHomeCandidate": true,
+    "aggregation": {
+      "mode": "presence"
+    }
+  },
+  {
+    "id": "olive_oil",
+    "name": "Olive oil",
+    "category": "Oil & cooking fats",
+    "shopping": true,
+    "atHomeCandidate": true,
+    "aggregation": {
+      "mode": "presence"
+    }
+  },
+  {
+    "id": "vegetable_oil",
+    "name": "Vegetable oil",
+    "category": "Oil & cooking fats",
+    "shopping": true,
+    "atHomeCandidate": true,
+    "aggregation": {
+      "mode": "presence"
+    }
+  },
+  {
+    "id": "soy_sauce",
+    "name": "Soy sauce",
+    "category": "Condiments",
+    "shopping": true,
+    "atHomeCandidate": true,
+    "aggregation": {
+      "mode": "presence"
+    }
+  },
+  {
+    "id": "fish_sauce",
+    "name": "Fish sauce",
+    "category": "Condiments",
+    "shopping": true,
+    "atHomeCandidate": true,
+    "aggregation": {
+      "mode": "presence"
+    }
+  },
+  {
+    "id": "thai_green_curry_paste",
+    "name": "Thai green curry paste",
+    "category": "Condiments",
+    "shopping": true,
+    "atHomeCandidate": true,
+    "aggregation": {
+      "mode": "presence"
+    }
+  },
+  {
+    "id": "curry_powder",
+    "name": "Curry powder",
+    "category": "Seasoning",
+    "shopping": true,
+    "atHomeCandidate": true,
+    "aggregation": {
+      "mode": "presence"
+    }
+  },
+  {
+    "id": "chilli_powder",
+    "name": "Chilli powder",
+    "category": "Seasoning",
+    "shopping": true,
+    "atHomeCandidate": true,
+    "aggregation": {
+      "mode": "presence"
+    }
+  },
+  {
+    "id": "paprika",
+    "name": "Paprika",
+    "category": "Seasoning",
+    "shopping": true,
+    "atHomeCandidate": true,
+    "aggregation": {
+      "mode": "presence"
+    }
+  },
+  {
+    "id": "cumin",
+    "name": "Cumin",
+    "category": "Seasoning",
+    "shopping": true,
+    "atHomeCandidate": true,
+    "aggregation": {
+      "mode": "presence"
+    }
+  },
+  {
+    "id": "oregano",
+    "name": "Oregano",
+    "category": "Seasoning",
+    "shopping": true,
+    "atHomeCandidate": true,
+    "aggregation": {
+      "mode": "presence"
+    }
+  },
+  {
+    "id": "black_pepper",
+    "name": "Black pepper",
+    "category": "Seasoning",
+    "shopping": true,
+    "atHomeCandidate": true,
+    "aggregation": {
+      "mode": "presence"
+    }
+  },
+  {
+    "id": "salt",
+    "name": "Salt",
+    "category": "Seasoning",
+    "shopping": true,
+    "atHomeCandidate": true,
+    "aggregation": {
+      "mode": "presence"
+    }
+  },
+  {
+    "id": "mustard",
+    "name": "Mustard",
+    "category": "Condiments",
+    "shopping": true,
+    "atHomeCandidate": true,
+    "aggregation": {
+      "mode": "presence"
+    }
+  },
+  {
+    "id": "pesto",
+    "name": "Pesto",
+    "category": "Condiments",
+    "shopping": true,
+    "atHomeCandidate": true,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "g"
+    },
+    "packs": [
+      {
+        "id": "pesto_190g",
+        "label": "Pesto — 190 g jar",
+        "shopHint": "Molho Pesto Continente",
+        "amount": 190,
+        "unit": "g",
+        "preferred": true
+      }
+    ]
+  },
+  {
+    "id": "bay_leaf",
+    "name": "Bay leaf",
+    "category": "Seasoning",
+    "shopping": true,
+    "atHomeCandidate": true,
+    "aggregation": {
+      "mode": "presence"
+    }
+  },
+  {
+    "id": "vinegar",
+    "name": "Vinegar",
+    "category": "Condiments",
+    "shopping": true,
+    "atHomeCandidate": true,
+    "aggregation": {
+      "mode": "presence"
+    }
+  },
+  {
+    "id": "cheese",
+    "name": "Cheese",
+    "category": "Dairy",
+    "shopping": true,
+    "atHomeCandidate": false,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "g"
+    },
+    "packs": [
+      {
+        "id": "grated_cheese_200g",
+        "label": "Grated cheese — 200 g",
+        "shopHint": "Queijo Ralado para Gratinar Continente",
+        "amount": 200,
+        "unit": "g",
+        "preferred": true
+      }
+    ]
+  },
+  {
+    "id": "chicken_mince",
+    "name": "Chicken mince",
+    "category": "Meat",
+    "shopping": true,
+    "atHomeCandidate": false,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "g"
+    },
+    "packs": [
+      {
+        "id": "chicken_mince_400g",
+        "label": "Chicken mince — 400 g",
+        "shopHint": "Preparado de Carne Picada de Frango Lusiaves",
+        "amount": 400,
+        "unit": "g",
+        "preferred": true
+      }
+    ]
+  },
+  {
+    "id": "risotto_rice",
+    "name": "Risotto rice",
+    "category": "Dry goods",
+    "shopping": true,
+    "atHomeCandidate": true,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "g"
+    },
+    "packs": [
+      {
+        "id": "risotto_rice_500g",
+        "label": "Risotto rice — 500 g",
+        "shopHint": "Arroz Risotto Continente",
+        "amount": 500,
+        "unit": "g",
+        "preferred": true
+      }
+    ]
+  },
+  {
+    "id": "parmesan",
+    "name": "Parmesan",
+    "category": "Dairy",
+    "shopping": true,
+    "atHomeCandidate": false,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "g"
+    },
+    "packs": [
+      {
+        "id": "parmesan_60g",
+        "label": "Grated Parmesan — 60 g",
+        "shopHint": "Queijo Parmigiano Reggiano DOP Ralado Continente Seleção",
+        "amount": 60,
+        "unit": "g",
+        "preferred": true
+      }
+    ]
+  },
+  {
+    "id": "fresh_basil",
+    "name": "Fresh basil",
+    "category": "Herbs",
+    "shopping": true,
+    "atHomeCandidate": false,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "g"
+    },
+    "packs": [
+      {
+        "id": "fresh_basil_20g",
+        "label": "Fresh basil — 20 g",
+        "shopHint": "Manjericão Fresco Continente",
+        "amount": 20,
+        "unit": "g",
+        "preferred": true
+      }
+    ]
+  },
+  {
+    "id": "thai_red_curry_paste",
+    "name": "Thai red curry paste",
+    "category": "Condiments",
+    "shopping": true,
+    "atHomeCandidate": true,
+    "aggregation": {
+      "mode": "presence"
+    }
+  },
+  {
+    "id": "oyster_sauce",
+    "name": "Oyster sauce",
+    "category": "Condiments",
+    "shopping": true,
+    "atHomeCandidate": true,
+    "aggregation": {
+      "mode": "presence"
+    },
+    "packs": [
+      {
+        "id": "oyster_sauce_255g",
+        "label": "Oyster sauce — about 255 g",
+        "shopHint": "Molho de Ostras Premium Lee Kum Kee",
+        "amount": 255,
+        "unit": "g",
+        "preferred": true
+      }
+    ]
+  },
+  {
+    "id": "plain_panko",
+    "name": "Plain panko",
+    "category": "Dry goods",
+    "shopping": true,
+    "atHomeCandidate": true,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "g"
+    },
+    "packs": [
+      {
+        "id": "plain_panko_150g",
+        "label": "Plain panko — 150 g",
+        "shopHint": "Farinha Panko Saitaku",
+        "amount": 150,
+        "unit": "g",
+        "preferred": true
+      }
+    ]
+  },
+  {
+    "id": "plain_flour",
+    "name": "Plain flour",
+    "category": "Dry goods",
+    "shopping": true,
+    "atHomeCandidate": true,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "g"
+    },
+    "packs": [
+      {
+        "id": "plain_flour_1kg",
+        "label": "Plain flour — 1 kg",
+        "shopHint": "Farinha de Trigo T55 Sem Fermento Continente",
+        "amount": 1000,
+        "unit": "g",
+        "preferred": true
+      }
+    ]
+  },
+  {
+    "id": "japanese_curry_roux",
+    "name": "Japanese curry roux",
+    "category": "Condiments",
+    "shopping": true,
+    "atHomeCandidate": true,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "g"
+    },
+    "packs": [
+      {
+        "id": "japanese_curry_roux_92g",
+        "label": "Japanese curry roux — 92 g",
+        "shopHint": "S&B Golden Curry Mix 92 g or similar — Asian supermarket",
+        "amount": 92,
+        "unit": "g",
+        "preferred": true
+      }
+    ]
+  },
+  {
+    "id": "sugar",
+    "name": "Sugar",
+    "category": "Seasoning",
+    "shopping": true,
+    "atHomeCandidate": true,
+    "aggregation": {
+      "mode": "presence"
+    }
+  },
+  {
+    "id": "water",
+    "name": "Water",
+    "category": "Other",
+    "shopping": false,
+    "atHomeCandidate": false,
+    "aggregation": {
+      "mode": "none"
+    }
+  },
+  {
+    "id": "sun_dried_tomatoes",
+    "name": "Sun-dried tomatoes",
+    "category": "Tinned goods",
+    "shopping": true,
+    "atHomeCandidate": true,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "g"
+    },
+    "packs": [
+      {
+        "id": "sun_dried_tomatoes_115g",
+        "label": "Sun-dried tomatoes — about 115 g drained",
+        "shopHint": "Tomate Seco em Óleo — small jar, about 115 g drained",
+        "amount": 115,
+        "unit": "g",
+        "preferred": true
+      }
+    ]
+  },
+  {
+    "id": "bacon",
+    "name": "Bacon",
+    "category": "Meat",
+    "shopping": true,
+    "atHomeCandidate": false,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "g"
+    },
+    "packs": [
+      {
+        "id": "bacon_150g",
+        "label": "Bacon strips — 150 g",
+        "shopHint": "Bacon em Tiras Continente or similar",
+        "amount": 150,
+        "unit": "g",
+        "preferred": true
+      }
+    ]
+  },
+  {
+    "id": "dried_thyme",
+    "name": "Dried thyme",
+    "category": "Seasoning",
+    "shopping": true,
+    "atHomeCandidate": true,
+    "aggregation": {
+      "mode": "presence"
+    }
+  },
+  {
+    "id": "frozen_lemongrass",
+    "name": "Frozen lemongrass",
+    "category": "Frozen",
+    "shopping": true,
+    "atHomeCandidate": true,
+    "aggregation": {
+      "mode": "presence"
+    }
+  },
+  {
+    "id": "yellow_curry_paste",
+    "name": "Yellow curry paste",
+    "category": "Condiments",
+    "shopping": true,
+    "atHomeCandidate": true,
+    "aggregation": {
+      "mode": "presence"
+    }
+  },
+  {
+    "id": "tamarind_paste",
+    "name": "Tamarind paste",
+    "category": "Condiments",
+    "shopping": true,
+    "atHomeCandidate": true,
+    "aggregation": {
+      "mode": "presence"
+    }
+  },
+  {
+    "id": "chilli_oil",
+    "name": "Chilli oil",
+    "category": "Condiments",
+    "shopping": true,
+    "atHomeCandidate": true,
+    "aggregation": {
+      "mode": "presence"
+    }
+  },
+  {
+    "id": "honey",
+    "name": "Honey",
+    "category": "Condiments",
+    "shopping": true,
+    "atHomeCandidate": true,
+    "aggregation": {
+      "mode": "presence"
+    }
+  },
+  {
+    "id": "dried_dill",
+    "name": "Dried dill",
+    "category": "Seasoning",
+    "shopping": true,
+    "atHomeCandidate": true,
+    "aggregation": {
+      "mode": "presence"
+    }
+  },
+  {
+    "id": "beef_steak",
+    "name": "Beef steak",
+    "category": "Meat",
+    "shopping": true,
+    "atHomeCandidate": false,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "g"
+    },
+    "packs": [
+      {
+        "id": "beef_steak_400g",
+        "label": "Beef steak — about 400 g",
+        "shopHint": "Bife Traseiro de Bovino Continente",
+        "amount": 400,
+        "unit": "g",
+        "preferred": true
+      }
+    ]
+  },
+  {
+    "id": "broccoli",
+    "name": "Broccoli",
+    "category": "Vegetables",
+    "shopping": true,
+    "atHomeCandidate": false,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "g"
+    },
+    "packs": [
+      {
+        "id": "broccoli_600g",
+        "label": "Fresh broccoli — about 600 g",
+        "shopHint": "Couve Brócolo Continente",
+        "amount": 600,
+        "unit": "g",
+        "preferred": true
+      }
+    ]
+  },
+  {
+    "id": "dark_soy_sauce",
+    "name": "Dark soy sauce",
+    "category": "Condiments",
+    "shopping": true,
+    "atHomeCandidate": true,
+    "aggregation": {
+      "mode": "presence"
+    }
+  },
+  {
+    "id": "cornflour",
+    "name": "Cornflour",
+    "category": "Dry goods",
+    "shopping": true,
+    "atHomeCandidate": true,
+    "aggregation": {
+      "mode": "presence"
+    },
+    "packs": [
+      {
+        "id": "cornflour_400g",
+        "label": "Cornflour — 400 g",
+        "shopHint": "Farinha Amido de Milho Maizena",
+        "amount": 400,
+        "unit": "g",
+        "preferred": true
+      }
+    ]
+  },
+  {
+    "id": "baking_soda",
+    "name": "Bicarbonate of soda",
+    "category": "Dry goods",
+    "shopping": true,
+    "atHomeCandidate": true,
+    "aggregation": {
+      "mode": "presence"
+    }
+  },
+  {
+    "id": "shaoxing_wine",
+    "name": "Shaoxing wine",
+    "category": "Condiments",
+    "shopping": true,
+    "atHomeCandidate": true,
+    "aggregation": {
+      "mode": "presence"
+    }
+  },
+  {
+    "id": "sesame_oil",
+    "name": "Sesame oil",
+    "category": "Oil & cooking fats",
+    "shopping": true,
+    "atHomeCandidate": true,
+    "aggregation": {
+      "mode": "presence"
+    },
+    "packs": [
+      {
+        "id": "sesame_oil_250ml",
+        "label": "Sesame oil — 250 ml",
+        "shopHint": "Óleo de Sésamo Origens Bio",
+        "amount": 250,
+        "unit": "ml",
+        "preferred": true
+      }
+    ]
+  },
+  {
+    "id": "chinese_five_spice",
+    "name": "Chinese five-spice",
+    "category": "Seasoning",
+    "shopping": true,
+    "atHomeCandidate": true,
+    "aggregation": {
+      "mode": "presence"
+    }
+  },
+  {
+    "id": "white_pepper",
+    "name": "White pepper",
+    "category": "Seasoning",
+    "shopping": true,
+    "atHomeCandidate": true,
+    "aggregation": {
+      "mode": "presence"
+    }
+  },
+  {
+    "id": "spring_onions",
+    "name": "Spring onions",
+    "category": "Vegetables",
+    "shopping": true,
+    "atHomeCandidate": false,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "piece"
+    }
+  },
+  {
+    "id": "sesame_seeds",
+    "name": "Sesame seeds",
+    "category": "Dry goods",
+    "shopping": true,
+    "atHomeCandidate": true,
+    "aggregation": {
+      "mode": "presence"
+    },
+    "packs": [
+      {
+        "id": "sesame_seeds_200g",
+        "label": "Sesame seeds — 200 g",
+        "shopHint": "Sementes de Sésamo Continente",
+        "amount": 200,
+        "unit": "g",
+        "preferred": true
+      }
+    ]
+  },
+  {
+    "id": "kaffir_lime_leaves",
+    "name": "Frozen kaffir lime leaves",
+    "category": "Frozen",
+    "shopping": true,
+    "atHomeCandidate": true,
+    "aggregation": {
+      "mode": "presence"
+    }
+  },
+  {
+    "id": "galangal",
+    "name": "Frozen sliced galangal",
+    "category": "Frozen",
+    "shopping": true,
+    "atHomeCandidate": true,
+    "aggregation": {
+      "mode": "presence"
+    }
+  },
+  {
+    "id": "mayonnaise",
+    "name": "Mayonnaise",
+    "category": "Condiments",
+    "shopping": true,
+    "atHomeCandidate": true,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "ml"
+    },
+    "packs": [
+      {
+        "id": "mayonnaise_250ml",
+        "label": "Mayonnaise — 250 ml",
+        "shopHint": "Maionese sem Glúten Continente",
+        "amount": 250,
+        "unit": "ml",
+        "preferred": true
+      }
+    ]
+  },
+  {
+    "id": "rocket",
+    "name": "Rocket",
+    "category": "Vegetables",
+    "shopping": true,
+    "atHomeCandidate": false,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "g"
+    },
+    "packs": [
+      {
+        "id": "rocket_100g",
+        "label": "Rocket — 100 g",
+        "shopHint": "Rúcula Selvagem Continente",
+        "amount": 100,
+        "unit": "g",
+        "preferred": true
+      }
+    ]
+  },
+  {
+    "id": "capers",
+    "name": "Capers",
+    "category": "Condiments",
+    "shopping": true,
+    "atHomeCandidate": true,
+    "aggregation": {
+      "mode": "presence"
+    },
+    "packs": [
+      {
+        "id": "capers_170g",
+        "label": "Capers — 170 g jar",
+        "shopHint": "Alcaparras — about 170 g jar",
+        "amount": 170,
+        "unit": "g",
+        "preferred": true
+      }
+    ]
+  },
+  {
+    "id": "rice_vinegar",
+    "name": "Rice vinegar",
+    "category": "Condiments",
+    "shopping": true,
+    "atHomeCandidate": true,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "ml"
+    },
+    "packs": [
+      {
+        "id": "rice_vinegar_250ml",
+        "label": "Rice vinegar — 250 ml",
+        "shopHint": "Vinagre de Arroz Gourmet Cristal",
+        "amount": 250,
+        "unit": "ml",
+        "preferred": true
+      }
+    ]
+  },
+  {
+    "id": "courgette",
+    "name": "Courgette",
+    "category": "Vegetables",
+    "shopping": true,
+    "atHomeCandidate": false,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "piece"
+    },
+    "packs": [
+      {
+        "id": "courgette_500g",
+        "label": "Courgette — about 500 g (1)",
+        "shopHint": "Curgete Verde Continente",
+        "amount": 1,
+        "unit": "piece",
+        "preferred": true
+      }
+    ]
+  },
+  {
+    "id": "turkey_sausages",
+    "name": "Fresh turkey sausages",
+    "category": "Meat",
+    "shopping": true,
+    "atHomeCandidate": false,
+    "aggregation": {
+      "mode": "sum",
+      "unit": "g"
+    },
+    "packs": [
+      {
+        "id": "turkey_sausages_500g",
+        "label": "Fresh turkey sausages — 500 g",
+        "shopHint": "Salsichas Frescas de Peru Continente",
+        "amount": 500,
+        "unit": "g",
+        "preferred": true
+      }
+    ]
+  }
+]

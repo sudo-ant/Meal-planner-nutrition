@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Maia's Nutrition Meal Planner</title>
+  <meta name="theme-color" content="#20374d">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div>
+      <p class="eyebrow">Provisional nutrition version</p>
+      <h1>Maia's Nutrition Meal Planner</h1>
+      <p class="subtitle">Plan what to cook, shop once, and keep the week's recipes close at hand.</p>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <div class="app-toolbar">
+      <nav class="tabs" aria-label="Main sections">
+        <button class="tab active" type="button" data-tab="plan">Plan</button>
+        <button class="tab" type="button" data-tab="shop">Shop</button>
+        <button class="tab" type="button" data-tab="cook">Cook</button>
+        <button class="tab" type="button" data-tab="recipes">Recipes</button>
+        <button class="tab" type="button" data-tab="weight">Weight</button>
+      </nav>
+      <div id="storageStatus" role="status"></div>
+    </div>
+
+    <section id="planPanel" class="panel active">
+      <section class="plan-area current-week-area" aria-labelledby="currentWeekHeading">
+        <section class="card section-intro">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow dark">Current week</p>
+              <h2 id="currentWeekHeading">This week</h2>
+              <p id="planSummary" class="meta">No recipes selected yet.</p>
+            </div>
+            <button id="newWeekBtn" class="ghost small" type="button">New week</button>
+          </div>
+        </section>
+        <div id="weekList" class="stack">
+          <div class="card empty">Add recipes below to build this week.</div>
+        </div>
+      </section>
+
+      <section class="plan-area recipe-picker-area" aria-labelledby="recipePickerHeading">
+        <section class="card browse-controls">
+          <h2 id="recipePickerHeading">Add a recipe</h2>
+          <label for="planRecipeSearch">Search recipes</label>
+          <input id="planRecipeSearch" type="search" placeholder="Search chicken, curry, quick...">
+          <p class="filter-label">Recipe group</p>
+          <div id="planRecipeFilters" class="filter-row" aria-label="Plan recipe group filters">
+            <button class="filter-chip active" type="button" data-action="filter-plan-recipes" data-filter="all" aria-pressed="true" disabled>All</button>
+            <button class="filter-chip" type="button" data-action="filter-plan-recipes" data-filter="Chicken" aria-pressed="false" disabled>Chicken</button>
+            <button class="filter-chip" type="button" data-action="filter-plan-recipes" data-filter="Turkey" aria-pressed="false" disabled>Turkey</button>
+            <button class="filter-chip" type="button" data-action="filter-plan-recipes" data-filter="Beef" aria-pressed="false" disabled>Beef</button>
+            <button class="filter-chip" type="button" data-action="filter-plan-recipes" data-filter="Fish" aria-pressed="false" disabled>Fish</button>
+            <button class="filter-chip" type="button" data-action="filter-plan-recipes" data-filter="Vegetarian / Eggs" aria-pressed="false" disabled>Vegetarian / Eggs</button>
+            <button class="filter-chip" type="button" data-action="filter-plan-recipes" data-filter="Light / Summer" aria-pressed="false" disabled>Light / Summer</button>
+          </div>
+          <p class="filter-label">Food style</p>
+          <div id="planStyleFilters" class="filter-row" aria-label="Plan food style filters">
+            <button class="filter-chip active" type="button" data-action="filter-plan-style" data-filter="all" aria-pressed="true" disabled>All</button>
+            <button class="filter-chip" type="button" data-action="filter-plan-style" data-filter="Asian" aria-pressed="false" disabled>Asian</button>
+            <button class="filter-chip" type="button" data-action="filter-plan-style" data-filter="Mediterranean" aria-pressed="false" disabled>Mediterranean</button>
+            <button class="filter-chip" type="button" data-action="filter-plan-style" data-filter="Italian" aria-pressed="false" disabled>Italian</button>
+            <button class="filter-chip" type="button" data-action="filter-plan-style" data-filter="Latin American" aria-pressed="false" disabled>Latin American</button>
+            <button class="filter-chip" type="button" data-action="filter-plan-style" data-filter="European" aria-pressed="false" disabled>European</button>
+            <button class="filter-chip" type="button" data-action="filter-plan-style" data-filter="Everyday" aria-pressed="false" disabled>Everyday</button>
+          </div>
+        </section>
+        <div id="planRecipeList" class="stack"></div>
+      </section>
+    </section>
+
+    <section id="shopPanel" class="panel">
+      <section class="card section-intro">
+        <div class="section-heading">
+          <div>
+            <h2>Shopping list</h2>
+            <p id="shoppingStatus" class="meta">Build this week's plan to create a list.</p>
+          </div>
+          <button id="resetShoppingBtn" class="secondary small" type="button">Untick bought</button>
+        </div>
+        <div class="shopping-tools">
+          <label class="toggle-row">
+            <input id="hideBoughtToggle" type="checkbox">
+            <span>Hide bought</span>
+          </label>
+          <button id="copyShoppingBtn" class="secondary small" type="button">Copy list</button>
+          <span id="copyStatus" class="copy-status" aria-live="polite"></span>
+        </div>
+      </section>
+      <div id="shoppingList" class="stack"></div>
+    </section>
+
+    <section id="cookPanel" class="panel">
+      <section class="card section-intro">
+        <h2>Cook this week</h2>
+        <p id="cookSummary" class="meta">Only recipes in this week's plan appear here.</p>
+      </section>
+      <div id="cookList" class="stack"></div>
+    </section>
+
+    <section id="recipesPanel" class="panel">
+      <section class="card browse-controls">
+        <h2>All recipes</h2>
+        <label for="recipeSearch">Search recipes</label>
+        <input id="recipeSearch" type="search" placeholder="Search chicken curry, one pot...">
+        <p class="filter-label">Recipe group</p>
+        <div id="recipeFilters" class="filter-row" aria-label="Recipes recipe group filters"></div>
+        <p class="filter-label">Food style</p>
+        <div id="recipeStyleFilters" class="filter-row" aria-label="Recipes food style filters"></div>
+      </section>
+      <div id="recipeList" class="stack"></div>
+    </section>
+
+    <section id="weightPanel" class="panel">
+      <div id="weightCheckIn"></div>
+    </section>
+  </main>
+
+  <footer class="app-footer" hidden>
+    <p>Works offline after first load. Your plan and weight history stay on this device.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
